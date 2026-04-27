@@ -1,417 +1,1551 @@
+
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8"/>
-<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-<link rel="preconnect" href="https://fonts.googleapis.com"/>
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;900&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet"/>
-<title>Away Game — Christian Parent’s Playbook</title>
-<script crossorigin src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
-<script crossorigin src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.2/babel.min.js"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>MealForge — Weekly Meal Planner</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Lora:wght@600;700&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
 <style>
-* { box-sizing: border-box; margin: 0; padding: 0; }
-body { background: #f8f9fa; font-family: 'DM Sans', system-ui, sans-serif; color: #1a1a1a; line-height: 1.6; }
-button { cursor: pointer; }
-.progress-bar { height: 10px; background: #e9ecef; border-radius: 9999px; overflow: hidden; }
-.progress-fill { height: 100%; transition: width 0.5s ease; }
-.team-card { background: #fff; border: 1px solid #dee2e6; border-radius: 16px; padding: 20px; box-shadow: 0 4px 15px rgba(0,0,0,0.06); }
-.delete-btn { background: #fee2e2; color: #ef4444; border: none; width: 32px; height: 32px; border-radius: 8px; font-size: 18px; }
+  :root {
+    --amber: #f59e0b;
+    --orange: #ea580c;
+    --warm-bg: #fdf8f0;
+    --card-bg: #ffffff;
+    --text-primary: #1c1917;
+    --text-muted: #78716c;
+    --border: #e7e5e4;
+    --shadow: 0 2px 12px rgba(0,0,0,.07), 0 1px 3px rgba(0,0,0,.04);
+    --radius: 1rem;
+    --bottom-nav: 64px;
+  }
+  .dark-mode {
+    --warm-bg: #18130e;
+    --card-bg: #231c14;
+    --text-primary: #fdf8f0;
+    --text-muted: #a8a29e;
+    --border: #3d3428;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'DM Sans', system-ui, sans-serif;
+    background: var(--warm-bg);
+    color: var(--text-primary);
+    min-height: 100vh;
+    min-height: 100dvh;
+    font-size: 15px;
+    transition: background .3s, color .3s;
+    overscroll-behavior: none;
+  }
+
+  /* ── Grain ── */
+  body::before {
+    content:''; position:fixed; inset:0; z-index:0; pointer-events:none;
+    background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.025'/%3E%3C/svg%3E");
+    background-size:180px; opacity:.35;
+  }
+
+  /* ── Header ── */
+  #app-header {
+    background: linear-gradient(135deg,#fffbf3,#fff7e8);
+    border-bottom: 1px solid var(--border);
+    position: sticky; top: 0; z-index: 50;
+    box-shadow: 0 1px 12px rgba(0,0,0,.06);
+    transition: background .3s, border-color .3s;
+  }
+  .dark-mode #app-header { background: linear-gradient(135deg,#1c1610,#231c14); }
+  .header-inner {
+    max-width: 960px; margin: 0 auto;
+    padding: 0.75rem 1rem;
+    display: flex; align-items: center; justify-content: space-between; gap: 0.75rem;
+  }
+
+  /* ── Bottom Nav (mobile) ── */
+  #bottom-nav {
+    position: fixed; bottom: 0; left: 0; right: 0; z-index: 60;
+    background: var(--card-bg);
+    border-top: 1px solid var(--border);
+    display: flex;
+    box-shadow: 0 -4px 16px rgba(0,0,0,.08);
+    transition: background .3s, border-color .3s;
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  .nav-tab {
+    flex: 1; display: flex; flex-direction: column; align-items: center;
+    justify-content: center; padding: 0.5rem 0.25rem;
+    cursor: pointer; border: none; background: transparent;
+    color: var(--text-muted); font-family: inherit;
+    font-size: 0.6rem; font-weight: 600; letter-spacing: .04em;
+    transition: color .2s;
+    min-height: 56px;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .nav-tab i { font-size: 1.1rem; margin-bottom: 3px; display: block; }
+  .nav-tab.active { color: var(--amber); }
+  .nav-tab-badge {
+    position: absolute; top: 6px; right: calc(50% - 14px);
+    background: #ef4444; color: white;
+    font-size: 0.55rem; font-weight: 800;
+    width: 15px; height: 15px; border-radius: 99px;
+    display: flex; align-items: center; justify-content: center;
+  }
+
+  /* ── Tabs / Panels ── */
+  .panel { display: none; }
+  .panel.active { display: block; }
+
+  /* ── Main content area ── */
+  #main-content {
+    max-width: 960px; margin: 0 auto;
+    padding: 1rem 0.85rem;
+    padding-bottom: calc(var(--bottom-nav) + env(safe-area-inset-bottom) + 1rem);
+    position: relative; z-index: 1;
+  }
+
+  /* ── Card ── */
+  .card {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    transition: background .3s, border-color .3s;
+  }
+
+  /* ── Save disclaimer banner ── */
+  #save-disclaimer {
+    background: linear-gradient(135deg,rgba(245,158,11,.12),rgba(234,88,12,.08));
+    border: 1px solid rgba(245,158,11,.3);
+    border-radius: 0.75rem;
+    padding: 0.7rem 0.9rem;
+    display: flex; align-items: flex-start; gap: 0.6rem;
+    margin-bottom: 1rem;
+    font-size: 0.78rem; color: var(--text-primary);
+    position: relative;
+  }
+  #save-disclaimer .disc-icon { font-size: 1rem; color: var(--amber); flex-shrink: 0; margin-top: 1px; }
+  #close-disclaimer {
+    position: absolute; top: 0.5rem; right: 0.65rem;
+    background: none; border: none; cursor: pointer;
+    color: var(--text-muted); font-size: 0.9rem; padding: 2px;
+  }
+
+  /* ── Day selector strip (mobile planner) ── */
+  #day-strip {
+    display: flex; gap: 0.4rem; overflow-x: auto; padding-bottom: 0.5rem;
+    scrollbar-width: none; -ms-overflow-style: none; margin-bottom: 0.85rem;
+  }
+  #day-strip::-webkit-scrollbar { display: none; }
+  .day-pill {
+    flex-shrink: 0; padding: 0.35rem 0.85rem;
+    border-radius: 99px; border: 1.5px solid var(--border);
+    background: var(--card-bg); color: var(--text-muted);
+    font-weight: 700; font-size: 0.75rem; cursor: pointer;
+    transition: all .2s; white-space: nowrap;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .day-pill.active { background: var(--amber); border-color: var(--amber); color: white; }
+
+  /* ── Meal slot (mobile — always visible, no hover dependency) ── */
+  .meal-slot {
+    border: 1.5px dashed #d6d3d1;
+    border-radius: 0.875rem;
+    padding: 0.9rem;
+    cursor: pointer;
+    display: flex; align-items: center; gap: 0.75rem;
+    position: relative;
+    transition: all .2s;
+    margin-bottom: 0.6rem;
+    min-height: 72px;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .dark-mode .meal-slot { border-color: #44382c; }
+  .meal-slot:active { transform: scale(.98); }
+  .meal-slot.filled {
+    border-style: solid; border-color: #fcd34d;
+    background: linear-gradient(135deg,#fffbeb,#fff7d6);
+  }
+  .dark-mode .meal-slot.filled { background: linear-gradient(135deg,#2a2010,#231c10); border-color:#5c4a1e; }
+
+  .meal-slot-icon {
+    width: 40px; height: 40px; border-radius: 10px; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center; font-size: 1.25rem;
+    background: rgba(245,158,11,.1);
+  }
+  .meal-slot.filled .meal-slot-icon { background: linear-gradient(135deg,#fef3c7,#fde68a); }
+  .dark-mode .meal-slot.filled .meal-slot-icon { background: linear-gradient(135deg,#3d2e10,#4d3a14); }
+
+  .meal-slot-body { flex: 1; min-width: 0; }
+  .meal-slot-type {
+    font-size: 0.62rem; font-weight: 700; letter-spacing: .08em;
+    text-transform: uppercase; color: var(--text-muted); margin-bottom: 2px;
+  }
+  .meal-slot-name {
+    font-size: 0.88rem; font-weight: 700; color: var(--text-primary);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .meal-slot-meta { font-size: 0.68rem; color: var(--text-muted); margin-top: 2px; }
+  .meal-slot-empty-label { font-size: 0.82rem; color: var(--text-muted); font-weight: 500; }
+
+  /* Remove button — always visible on touch */
+  .remove-meal-btn {
+    width: 28px; height: 28px; border-radius: 50%;
+    background: #fee2e2; color: #ef4444;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.7rem; cursor: pointer; flex-shrink: 0;
+    border: none; outline: none;
+    transition: background .2s;
+  }
+  .remove-meal-btn:active { background: #fecaca; }
+
+  /* ── Recipe vault items ── */
+  .recipe-item {
+    display: flex; align-items: center; gap: 0.65rem;
+    padding: 0.75rem;
+    border: 1px solid var(--border);
+    border-radius: 0.875rem;
+    cursor: pointer; background: var(--warm-bg);
+    transition: all .2s; margin-bottom: 0.5rem;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .dark-mode .recipe-item { background: #1e1812; }
+  .recipe-item:active { transform: scale(.98); border-color: var(--amber); }
+  .recipe-emoji-box {
+    width: 38px; height: 38px; border-radius: 9px; flex-shrink: 0;
+    background: linear-gradient(135deg,#fef3c7,#fde68a);
+    display: flex; align-items: center; justify-content: center; font-size: 1.2rem;
+  }
+  .dark-mode .recipe-emoji-box { background: linear-gradient(135deg,#3d2e10,#4d3a14); }
+
+  /* ── Grocery items ── */
+  .grocery-item {
+    display: flex; align-items: center; gap: 0.6rem;
+    padding: 0.65rem 0.75rem;
+    border-radius: 0.75rem;
+    background: var(--warm-bg);
+    border: 1px solid var(--border);
+    margin-bottom: 0.4rem;
+    transition: border-color .18s;
+    -webkit-tap-highlight-color: transparent;
+    cursor: pointer;
+  }
+  .dark-mode .grocery-item { background: #1e1812; }
+  .grocery-item input[type="checkbox"] { accent-color: var(--amber); width: 16px; height: 16px; cursor: pointer; flex-shrink: 0; }
+  .grocery-item.checked .item-label { text-decoration: line-through; color: var(--text-muted); opacity: .55; }
+
+  /* ── Modal ── */
+  #modal-overlay {
+    display: none; position: fixed; inset: 0; z-index: 200;
+    background: rgba(0,0,0,.6); backdrop-filter: blur(4px);
+    align-items: flex-end; justify-content: center;
+    padding: 0;
+  }
+  #modal-overlay.open { display: flex; animation: fadeIn .15s ease; }
+
+  /* Bottom sheet on mobile */
+  .modal-box {
+    background: var(--card-bg);
+    border-radius: 1.25rem 1.25rem 0 0;
+    width: 100%; max-width: 560px;
+    box-shadow: 0 -8px 40px rgba(0,0,0,.2);
+    animation: sheetUp .25s cubic-bezier(0.32,0.72,0,1);
+    overflow: hidden;
+    max-height: 88dvh; display: flex; flex-direction: column;
+  }
+
+  /* Drag handle */
+  .sheet-handle {
+    width: 36px; height: 4px; border-radius: 99px;
+    background: var(--border); margin: 0.7rem auto 0;
+  }
+
+  @keyframes fadeIn { from{opacity:0} to{opacity:1} }
+  @keyframes sheetUp { from{transform:translateY(100%)} to{transform:translateY(0)} }
+
+  .modal-header {
+    background: linear-gradient(135deg,#f59e0b,#ea580c);
+    padding: 1rem 1.25rem; flex-shrink: 0;
+  }
+  .modal-body { padding: 1rem 1.25rem; overflow-y: auto; flex: 1; -webkit-overflow-scrolling: touch; }
+  .modal-footer { padding: 0.85rem 1.25rem; border-top: 1px solid var(--border); flex-shrink: 0; padding-bottom: calc(0.85rem + env(safe-area-inset-bottom)); }
+
+  /* ── Buttons ── */
+  .btn-primary {
+    background: linear-gradient(135deg,#f59e0b,#ea580c);
+    color: white; font-weight: 700; border: none;
+    padding: 0.7rem 1.25rem; border-radius: 0.75rem;
+    cursor: pointer; font-size: 0.88rem;
+    transition: all .18s; box-shadow: 0 3px 10px rgba(245,158,11,.3);
+    font-family: inherit; display: inline-flex; align-items: center; gap: 0.4rem;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .btn-primary:active { transform: scale(.97); }
+
+  .btn-ghost {
+    background: transparent; color: var(--text-primary);
+    border: 1.5px solid var(--border); font-weight: 600;
+    padding: 0.65rem 1.1rem; border-radius: 0.75rem;
+    cursor: pointer; font-size: 0.85rem;
+    transition: all .18s; font-family: inherit;
+    display: inline-flex; align-items: center; gap: 0.4rem;
+  }
+  .btn-ghost:active { border-color: var(--amber); color: var(--amber); }
+
+  .btn-danger {
+    background: transparent; color: #ef4444;
+    border: 1.5px solid #fecaca; font-weight: 600;
+    padding: 0.6rem 1rem; border-radius: 0.75rem;
+    cursor: pointer; font-size: 0.82rem;
+    transition: all .18s; font-family: inherit;
+    display: inline-flex; align-items: center; gap: 0.4rem;
+  }
+  .btn-danger:active { background: #fef2f2; }
+
+  /* ── Badges / Filters ── */
+  .badge {
+    display: inline-flex; align-items: center;
+    padding: 3px 9px; border-radius: 999px;
+    font-size: 0.62rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase;
+  }
+  .badge-breakfast { background: #fef3c7; color: #92400e; }
+  .badge-lunch     { background: #dcfce7; color: #166534; }
+  .badge-dinner    { background: #ede9fe; color: #4c1d95; }
+  .dark-mode .badge-breakfast { background: #3d2e10; color: #fbbf24; }
+  .dark-mode .badge-lunch     { background: #0f2f1a; color: #4ade80; }
+  .dark-mode .badge-dinner    { background: #1e1533; color: #a78bfa; }
+  .filter-btn.active { outline: 2px solid var(--amber); outline-offset: 1px; }
+
+  /* ── Inputs ── */
+  .search-input, .text-input {
+    width: 100%; background: var(--warm-bg); color: var(--text-primary);
+    border: 1.5px solid var(--border); border-radius: 0.75rem;
+    padding: 0.65rem 0.85rem; outline: none;
+    font-family: inherit; font-size: 0.88rem;
+    transition: border-color .2s, box-shadow .2s, background .3s;
+    -webkit-appearance: none;
+  }
+  .search-input { padding-left: 2.3rem; }
+  .search-input:focus, .text-input:focus {
+    border-color: var(--amber);
+    box-shadow: 0 0 0 3px rgba(245,158,11,.12);
+  }
+
+  /* ── Progress bars ── */
+  .progress-bg { background: var(--border); border-radius: 99px; height: 6px; overflow: hidden; }
+  .progress-fill {
+    height: 100%; border-radius: 99px;
+    background: linear-gradient(90deg,#f59e0b,#ea580c);
+    transition: width .5s cubic-bezier(0.34,1.56,0.64,1);
+  }
+
+  /* ── Ingredient pills ── */
+  .ing-pill {
+    display: inline-block; background: rgba(245,158,11,.12);
+    color: #92400e; border-radius: 99px;
+    padding: 3px 10px; font-size: 0.75rem; font-weight: 500; margin: 2px;
+  }
+  .dark-mode .ing-pill { background: rgba(245,158,11,.2); color: #fbbf24; }
+
+  /* ── Toast ── */
+  #toast-container {
+    position: fixed; bottom: calc(var(--bottom-nav) + 0.75rem + env(safe-area-inset-bottom));
+    right: 1rem; z-index: 999;
+    display: flex; flex-direction: column; gap: 0.4rem; pointer-events: none;
+  }
+  .toast {
+    background: #1c1917; color: white;
+    padding: 0.65rem 1rem; border-radius: 0.875rem;
+    font-weight: 600; font-size: 0.82rem;
+    box-shadow: 0 8px 24px rgba(0,0,0,.28);
+    display: flex; align-items: center; gap: 0.5rem;
+    animation: toastIn .25s ease;
+    border-left: 3px solid var(--amber);
+  }
+  .dark-mode .toast { background: #fdf8f0; color: #1c1917; }
+  @keyframes toastIn { from{transform:translateX(20px);opacity:0} to{transform:translateX(0);opacity:1} }
+
+  /* ── Scrollbar ── */
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: #e5d6b0; border-radius: 99px; }
+  .dark-mode ::-webkit-scrollbar-thumb { background: #4d3a14; }
+
+  /* ── Desktop: hide bottom nav, show sidebar layout ── */
+  @media (min-width: 768px) {
+    :root { --bottom-nav: 0px; }
+    #bottom-nav { display: none; }
+    #main-content { padding-bottom: 1.5rem; }
+    .modal-box { border-radius: 1.25rem; max-height: 85vh; }
+    #modal-overlay { align-items: center; padding: 1rem; }
+    #day-strip { display: none; }
+    #desktop-grid-wrapper { display: block !important; }
+    #mobile-day-view { display: none !important; }
+    .desktop-sidebar-layout {
+      display: grid !important;
+      grid-template-columns: 1fr 260px;
+      gap: 1.25rem;
+      align-items: start;
+    }
+    .desktop-planner-grid {
+      display: grid !important;
+      grid-template-columns: repeat(7, minmax(0,1fr));
+      gap: 0.5rem;
+    }
+  }
+  @media (max-width: 767px) {
+    #desktop-grid-wrapper { display: none !important; }
+    #mobile-day-view { display: block !important; }
+    .desktop-sidebar-layout { display: block !important; }
+    .desktop-only { display: none !important; }
+  }
+
+  .serif { font-family: 'Lora', Georgia, serif; }
+
+  /* ── Desktop day column ── */
+  .day-col {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    display: flex; flex-direction: column; gap: 0.4rem;
+    padding: 0.6rem;
+    transition: background .3s, border-color .3s;
+  }
+  .day-header {
+    text-align: center; padding-bottom: 0.4rem;
+    border-bottom: 1px solid var(--border); margin-bottom: 0.1rem;
+  }
+  .day-abbr { font-weight: 800; font-size: 0.62rem; letter-spacing: .1em; text-transform: uppercase; color: var(--text-muted); }
+
+  /* Desktop mini meal slot */
+  .mini-slot {
+    border: 1.5px dashed #d6d3d1;
+    border-radius: 0.625rem; padding: 0.4rem;
+    cursor: pointer; min-height: 64px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    position: relative; transition: all .2s;
+  }
+  .dark-mode .mini-slot { border-color: #44382c; }
+  .mini-slot:hover { border-color: var(--amber); background: rgba(245,158,11,.05); }
+  .mini-slot.filled { border-style: solid; border-color: #fcd34d; background: linear-gradient(135deg,#fffbeb,#fff7d6); align-items: flex-start; justify-content: flex-start; }
+  .dark-mode .mini-slot.filled { background: linear-gradient(135deg,#2a2010,#231c10); border-color: #5c4a1e; }
+  .mini-slot-type { font-size: 0.55rem; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; color: var(--text-muted); margin-bottom: 2px; }
+  .mini-slot-name { font-size: 0.63rem; font-weight: 700; color: var(--text-primary); line-height: 1.25; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .mini-slot-meta { font-size: 0.58rem; color: var(--text-muted); margin-top: 2px; }
+  .mini-slot-empty { font-size: 1rem; opacity: .3; transition: opacity .2s; }
+  .mini-slot:hover .mini-slot-empty { opacity: .7; }
+  .mini-remove {
+    position: absolute; top: 3px; right: 3px;
+    width: 14px; height: 14px; border-radius: 50%;
+    background: #ef4444; color: white;
+    display: none; align-items: center; justify-content: center;
+    font-size: 6px; cursor: pointer; border: none;
+  }
+  .mini-slot.filled:hover .mini-remove { display: flex; }
 </style>
 </head>
 <body>
-<div id="root"></div>
-<script type="text/babel" data-presets="react">
-const { useState } = React;
 
-// ─── STORAGE ──────────────────────────────────────────────────────────────────
-function load(key, fb) { try { const v = localStorage.getItem(key); return v ? JSON.parse(v) : fb; } catch { return fb; } }
-function save(key, val) { try { localStorage.setItem(key, JSON.stringify(val)); } catch {} }
-let _c = Date.now();
-function uid() { return "x" + (++_c).toString(36); }
+<!-- ── TOAST ── -->
+<div id="toast-container"></div>
 
-// ─── COLORS ───────────────────────────────────────────────────────────────────
-const C = {
-  bg0: "#f8f9fa", bg1: "#ffffff", bg2: "#f1f3f5", bg3: "#e9ecef",
-  border: "#dee2e6", borderHi: "#ff8c00",
-  text: "#1a1a1a", textSub: "#495057", textMuted: "#6c757d",
-  orange: "#ff8c00", green: "#00b36b"
-};
+<!-- ── MODAL ── -->
+<div id="modal-overlay" onclick="if(event.target===this)closeModal()">
+  <div class="modal-box" onclick="event.stopPropagation()">
+    <div class="sheet-handle"></div>
+    <div class="modal-header">
+      <div style="display:flex;align-items:flex-start;justify-content:space-between">
+        <div>
+          <div id="modal-subtitle" style="color:rgba(255,255,255,.75);font-size:0.68rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;margin-bottom:2px"></div>
+          <h2 id="modal-title" class="serif" style="font-family:'Lora',serif;color:white;font-size:1.2rem;font-weight:700;line-height:1.2"></h2>
+        </div>
+        <button onclick="closeModal()" style="background:rgba(255,255,255,.2);border:none;color:white;width:30px;height:30px;border-radius:50%;cursor:pointer;font-size:1.1rem;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-left:0.75rem">×</button>
+      </div>
+    </div>
+    <div class="modal-body" id="modal-body"></div>
+    <div class="modal-footer" id="modal-footer"></div>
+  </div>
+</div>
 
-// ─── VIRTUES (Complete) ───────────────────────────────────────────────────────
-const VIRTUES = {
-  L: { key:"L", label:"Love", icon:"❤️", tagline:"Others-first in a me-first culture", color:"#ff4d4d", bg:"#fff0f0", border:"#ff8c00",
-       scoreMeaning: "0=Never • 1=Rarely • 2=Sometimes • 3=Consistently puts others first",
-       strong: ["Celebrates teammates' success", "Shows genuine kindness", "Puts team above self"],
-       weak:   ["Selfish on and off the field", "Dismisses or ignores teammates", "Only cheers for own highlights"],
-       develop: ["After each game, name one teammate who helped you win", "Do one act of encouragement before you leave the field", "Pray: 'Lord, help me love my teammates the way You love me'"] },
-  P: { key:"P", label:"Peace", icon:"☮️", tagline:"Calm anchored in Christ", color:"#00b36b", bg:"#f0fff4", border:"#ff8c00",
-       scoreMeaning: "0=Constant anxiety • 1=Occasional calm • 2=Usually calm • 3=Peace that guards the heart",
-       strong: ["Stays composed under pressure", "Calms teammates in tense moments", "Bounces back quickly from mistakes"],
-       weak:   ["Anxious or panicked when things go wrong", "Spreads tension to teammates", "Dwells on errors during play"],
-       develop: ["Practice three slow breaths before any big moment", "Write down one worry this week and give it to God in prayer", "Memorize Phil. 4:7 — let it anchor your pregame routine"] },
-  S: { key:"S", label:"Self-Control", icon:"🛡️", tagline:"Responding instead of reacting", color:"#0077cc", bg:"#f0f8ff", border:"#ff8c00",
-       scoreMeaning: "0=Frequent outbursts • 1=Improving • 2=Usually controlled • 3=Strong self-discipline",
-       strong: ["Responds to bad calls without blowing up", "Keeps emotions in check under provocation", "Leads by example in discipline"],
-       weak:   ["Frequent outbursts or meltdowns", "Argues with officials or coaches", "Lets frustration hurt performance"],
-       develop: ["Identify your #1 trigger — name it, then make a plan for it", "After a bad call, count to 5 before you react", "Ask a trusted teammate to hold you accountable this week"] },
-  G: { key:"G", label:"Gentleness", icon:"🌿", tagline:"Strength under control", color:"#9c4dff", bg:"#f8f0ff", border:"#ff8c00",
-       scoreMeaning: "0=Often harsh • 1=Sometimes gentle • 2=Usually gentle • 3=Strength under control",
-       strong: ["Encourages struggling teammates", "Competes hard without being cruel", "Uses words that build up, not tear down"],
-       weak:   ["Often harsh or cutting with words", "Intimidates or belittles others", "Confuses meanness with toughness"],
-       develop: ["Before criticizing a teammate, ask: 'Is this kind AND true?'", "Find one struggling player this week and intentionally encourage them", "Journal: where did strength AND gentleness show up together today?"] },
-  H: { key:"H", label:"Humility", icon:"🙏", tagline:"Playing from identity, not for identity", color:"#ff8c00", bg:"#fff8f0", border:"#ff8c00",
-       scoreMeaning: "0=Very prideful • 1=Occasional humility • 2=Growing humility • 3=Consistently humble",
-       strong: ["Credits teammates and coaches for success", "Accepts coaching without defensiveness", "Secure enough to celebrate others"],
-       weak:   ["Takes credit, deflects blame", "Gets defensive when corrected", "Needs to be the star"],
-       develop: ["After your next win, publicly credit two specific teammates", "When corrected by a coach, respond: 'Thank you, I'll work on that'", "Ask yourself: 'Am I playing TO prove something or FROM knowing who I am?'"] },
-  Gr: { key:"Gr", label:"Gratitude", icon:"🙌", tagline:"Thankful in all circumstances", color:"#ffaa00", bg:"#fffdf0", border:"#ff8c00",
-       scoreMeaning: "0=Very entitled • 1=Occasional thanks • 2=Usually grateful • 3=Thankful in all circumstances",
-       strong: ["Thanks coaches, officials, and opponents", "Grateful for the opportunity to compete", "Positive attitude win or lose"],
-       weak:   ["Entitled attitude about playing time or roles", "Rarely thanks others", "Complains about conditions, calls, or teammates"],
-       develop: ["Start every practice with one thing you're grateful for about this team", "Write a one-line thank-you to a coach or teammate this week", "After a loss, find three genuine things to be thankful for before you leave"] },
-  J: { key:"J", label:"Joy", icon:"🎉", tagline:"Delight that outlasts the score", color:"#ff6600", bg:"#fff4f0", border:"#ff8c00",
-       scoreMeaning: "0=Joy is gone • 1=Rare joy • 2=Usually joyful • 3=Consistent delight",
-       strong: ["Genuine enjoyment of the game", "Joy that doesn't depend on the scoreboard", "Lifts the energy of those around them"],
-       weak:   ["Only happy when winning", "Drains team energy with negativity", "Has lost the love of the game"],
-       develop: ["Recall why you first fell in love with this sport — write it down", "Find one moment in each practice to just enjoy the game", "Remind yourself: the scoreboard is temporary, but who you're becoming is not"] }
-};
+<!-- ── HEADER ── -->
+<header id="app-header">
+  <div class="header-inner">
+    <div style="display:flex;align-items:center;gap:0.6rem">
+      <div style="width:34px;height:34px;border-radius:9px;background:linear-gradient(135deg,#f59e0b,#ea580c);box-shadow:0 3px 8px rgba(245,158,11,.4);display:flex;align-items:center;justify-content:center;font-size:1.1rem;flex-shrink:0">🍳</div>
+      <div>
+        <div class="serif" style="font-family:'Lora',serif;font-weight:700;font-size:1.05rem;color:var(--text-primary);line-height:1">MealForge</div>
+        <div style="font-size:0.6rem;color:#d97706;font-weight:700;letter-spacing:.05em">WEEKLY PLANNER</div>
+      </div>
+    </div>
+    <div style="display:flex;align-items:center;gap:0.4rem">
+      <!-- Desktop only buttons -->
+      <button onclick="saveToLocalStorage()" class="btn-ghost desktop-only" style="padding:.4rem .8rem;font-size:.78rem">
+        <i class="fa-solid fa-floppy-disk" style="color:#f59e0b"></i> Save
+      </button>
+      <button onclick="loadFromLocalStorage()" class="btn-ghost desktop-only" style="padding:.4rem .8rem;font-size:.78rem">
+        <i class="fa-solid fa-rotate-right" style="color:#f59e0b"></i> Load
+      </button>
+      <button onclick="exportToPDF()" class="btn-primary desktop-only" style="padding:.45rem .9rem;font-size:.8rem">
+        <i class="fa-solid fa-file-export"></i> Export
+      </button>
+      <button onclick="toggleDarkMode()"
+        style="width:32px;height:32px;border-radius:8px;border:1.5px solid var(--border);background:var(--card-bg);cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--text-muted);font-size:0.82rem;transition:all .2s;flex-shrink:0">
+        <i id="dark-icon" class="fa-solid fa-moon"></i>
+      </button>
+    </div>
+  </div>
+</header>
 
-const SCORE_LABELS = ["Missing", "Emerging", "Developing", "Strong"];
+<!-- ── MAIN CONTENT ── -->
+<div id="main-content">
 
-// ─── HELPERS ──────────────────────────────────────────────────────────────────
-function getCombo(scores) {
-  const strong = Object.values(scores).filter(v => v === 3).length;
-  const developing = Object.values(scores).filter(v => v >= 2).length;
-  const avg = (Object.values(scores).reduce((a,b) => a + b, 0) / 7).toFixed(1);
+  <!-- ════════ PLANNER PANEL ════════ -->
+  <div id="panel-planner" class="panel active">
 
-  if (strong >= 5) return { label: "Kingdom Competitor", icon: "🏆", desc: `Avg ${avg}/3`, color: C.orange, progress: 95 };
-  if (developing >= 6) return { label: "Strong Disciple", icon: "🌟", desc: `Avg ${avg}/3`, color: C.green, progress: 85 };
-  return { label: "Developing Disciple", icon: "🌱", desc: `Avg ${avg}/3`, color: "#fd7e14", progress: Math.round(developing / 7 * 100) };
+    <!-- Save disclaimer -->
+    <div id="save-disclaimer">
+      <i class="fa-solid fa-triangle-exclamation disc-icon"></i>
+      <div style="flex:1;min-width:0">
+        <strong>Your plan only lives in this browser.</strong><br>
+        <span style="color:var(--text-muted);font-size:0.76rem">Clearing browser data will erase it. Save locally or export a backup file you can re-import anytime.</span>
+        <div style="display:flex;gap:0.5rem;margin-top:0.55rem;flex-wrap:wrap">
+          <button onclick="saveToLocalStorage()" class="btn-primary" style="padding:.4rem .85rem;font-size:.76rem">
+            <i class="fa-solid fa-floppy-disk"></i> Save Now
+          </button>
+          <button onclick="exportJSON()" class="btn-ghost" style="padding:.4rem .85rem;font-size:.76rem">
+            <i class="fa-solid fa-file-arrow-down" style="color:#f59e0b"></i> Export Backup
+          </button>
+          <label style="display:inline-flex;align-items:center;gap:0.35rem;padding:.4rem .85rem;font-size:.76rem;font-weight:600;border:1.5px solid var(--border);border-radius:0.75rem;cursor:pointer;color:var(--text-primary);background:transparent;transition:all .18s" onmouseover="this.style.borderColor='#f59e0b'" onmouseout="this.style.borderColor='var(--border)'">
+            <i class="fa-solid fa-file-arrow-up" style="color:#f59e0b"></i> Import Backup
+            <input type="file" accept=".json" onchange="importJSON(event)" style="display:none">
+          </label>
+        </div>
+      </div>
+      <button id="close-disclaimer" onclick="dismissDisclaimer()"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+
+    <!-- Planner controls -->
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:0.85rem;gap:0.5rem;flex-wrap:wrap">
+      <h2 class="serif" style="font-family:'Lora',serif;font-weight:700;font-size:1rem;color:var(--text-primary);display:flex;align-items:center;gap:0.4rem">
+        <i class="fa-solid fa-calendar-week" style="color:#f59e0b"></i> This Week
+      </h2>
+      <div style="display:flex;gap:0.4rem">
+        <button onclick="generateRandomPlan()" class="btn-ghost" style="padding:.4rem .8rem;font-size:.78rem">
+          <i class="fa-solid fa-dice" style="color:#f59e0b"></i> Surprise Me
+        </button>
+        <button onclick="clearAllMeals()" class="btn-danger" style="padding:.4rem .8rem;font-size:.78rem">
+          <i class="fa-solid fa-trash-can"></i> Clear
+        </button>
+      </div>
+    </div>
+
+    <!-- DESKTOP: sidebar layout with 7-col grid -->
+    <div class="desktop-sidebar-layout" style="display:none">
+      <div>
+        <div id="desktop-grid-wrapper" style="display:none">
+          <div id="desktop-planner-grid" class="desktop-planner-grid" style="display:none"></div>
+        </div>
+        <!-- Week summary -->
+        <div class="card" style="margin-top:1rem;padding:1rem">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:0.65rem">
+            <span style="font-weight:700;font-size:0.82rem;display:flex;align-items:center;gap:0.35rem;color:var(--text-primary)">
+              <i class="fa-solid fa-chart-bar" style="color:#f59e0b"></i> Week at a Glance
+            </span>
+            <span id="meals-filled-count" style="font-size:0.72rem;color:var(--text-muted);font-weight:500">0 / 21 planned</span>
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:0.65rem">
+            <div>
+              <div style="display:flex;justify-content:space-between;font-size:0.68rem;margin-bottom:3px">
+                <span style="color:var(--text-muted)">🌅 B</span><span id="b-count" style="font-weight:700;color:var(--text-primary)">0/7</span>
+              </div>
+              <div class="progress-bg"><div id="b-bar" class="progress-fill" style="width:0%"></div></div>
+            </div>
+            <div>
+              <div style="display:flex;justify-content:space-between;font-size:0.68rem;margin-bottom:3px">
+                <span style="color:var(--text-muted)">☀️ L</span><span id="l-count" style="font-weight:700;color:var(--text-primary)">0/7</span>
+              </div>
+              <div class="progress-bg"><div id="l-bar" class="progress-fill" style="width:0%"></div></div>
+            </div>
+            <div>
+              <div style="display:flex;justify-content:space-between;font-size:0.68rem;margin-bottom:3px">
+                <span style="color:var(--text-muted)">🌙 D</span><span id="d-count" style="font-weight:700;color:var(--text-primary)">0/7</span>
+              </div>
+              <div class="progress-bg"><div id="d-bar" class="progress-fill" style="width:0%"></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <!-- Desktop sidebar -->
+      <div id="desktop-sidebar" style="display:flex;flex-direction:column;gap:1rem">
+        <!-- Recipe Vault desktop -->
+        <div class="card" style="padding:1rem">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:0.65rem">
+            <h3 class="serif" style="font-family:'Lora',serif;font-weight:700;font-size:0.88rem;color:var(--text-primary);display:flex;align-items:center;gap:0.35rem">
+              <i class="fa-solid fa-book-open" style="color:#f59e0b"></i> Recipe Vault
+            </h3>
+            <span id="recipe-count-badge" style="background:#fef3c7;color:#92400e;font-size:0.62rem;font-weight:700;padding:2px 8px;border-radius:99px">15</span>
+          </div>
+          <div style="position:relative;margin-bottom:0.5rem">
+            <i class="fa-solid fa-magnifying-glass" style="position:absolute;left:0.65rem;top:50%;transform:translateY(-50%);color:var(--text-muted);font-size:0.7rem"></i>
+            <input id="recipe-search-desktop" type="text" placeholder="Search…" class="search-input" oninput="renderRecipeVault()" style="font-size:0.8rem;padding:0.42rem 0.7rem 0.42rem 2.1rem">
+          </div>
+          <div style="display:flex;gap:0.25rem;margin-bottom:0.5rem;flex-wrap:wrap">
+            <button onclick="setFilter('all')"       id="fd-all"       class="badge badge-breakfast filter-btn active" style="cursor:pointer">All</button>
+            <button onclick="setFilter('breakfast')" id="fd-breakfast" class="badge badge-breakfast filter-btn" style="cursor:pointer">🌅</button>
+            <button onclick="setFilter('lunch')"     id="fd-lunch"     class="badge badge-lunch filter-btn" style="cursor:pointer">☀️</button>
+            <button onclick="setFilter('dinner')"    id="fd-dinner"    class="badge badge-dinner filter-btn" style="cursor:pointer">🌙</button>
+          </div>
+          <div id="recipe-vault-desktop" style="max-height:220px;overflow-y:auto;padding-right:2px"></div>
+        </div>
+        <!-- Grocery desktop -->
+        <div class="card" style="padding:1rem">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:0.65rem">
+            <h3 class="serif" style="font-family:'Lora',serif;font-weight:700;font-size:0.88rem;color:var(--text-primary);display:flex;align-items:center;gap:0.35rem">
+              <i class="fa-solid fa-cart-shopping" style="color:#f59e0b"></i> Groceries
+              <span id="grocery-badge-desktop" style="background:#fef3c7;color:#92400e;font-size:0.6rem;font-weight:700;padding:2px 7px;border-radius:99px">0</span>
+            </h3>
+            <button onclick="clearGroceryList()" style="font-size:0.7rem;color:#f87171;font-weight:600;background:none;border:none;cursor:pointer">
+              <i class="fa-solid fa-trash-can"></i>
+            </button>
+          </div>
+          <div id="grocery-list-desktop" style="max-height:200px;overflow-y:auto"></div>
+          <div style="display:flex;gap:0.4rem;padding-top:0.65rem;border-top:1px solid var(--border);margin-top:0.5rem">
+            <input id="custom-input-desktop" type="text" placeholder="Add item…" class="text-input" style="flex:1;font-size:0.8rem;padding:0.42rem 0.65rem" onkeydown="if(event.key==='Enter')addCustomGrocery('desktop')">
+            <button onclick="addCustomGrocery('desktop')" class="btn-primary" style="padding:0.42rem 0.75rem;font-size:0.75rem">Add</button>
+          </div>
+          <div id="custom-list-desktop" style="margin-top:0.4rem"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MOBILE: Day strip + single-day view -->
+    <div id="mobile-day-view" style="display:none">
+      <div id="day-strip"></div>
+      <div id="mobile-meals-view"></div>
+      <!-- Mobile week summary -->
+      <div class="card" style="margin-top:0.85rem;padding:0.9rem">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:0.65rem">
+          <span style="font-weight:700;font-size:0.82rem;display:flex;align-items:center;gap:0.35rem;color:var(--text-primary)">
+            <i class="fa-solid fa-chart-bar" style="color:#f59e0b"></i> Week at a Glance
+          </span>
+          <span id="meals-filled-count-m" style="font-size:0.72rem;color:var(--text-muted);font-weight:500">0 / 21</span>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:0.65rem">
+          <div>
+            <div style="display:flex;justify-content:space-between;font-size:0.7rem;margin-bottom:3px">
+              <span style="color:var(--text-muted)">🌅</span><span id="b-count-m" style="font-weight:700;color:var(--text-primary)">0/7</span>
+            </div>
+            <div class="progress-bg"><div id="b-bar-m" class="progress-fill" style="width:0%"></div></div>
+          </div>
+          <div>
+            <div style="display:flex;justify-content:space-between;font-size:0.7rem;margin-bottom:3px">
+              <span style="color:var(--text-muted)">☀️</span><span id="l-count-m" style="font-weight:700;color:var(--text-primary)">0/7</span>
+            </div>
+            <div class="progress-bg"><div id="l-bar-m" class="progress-fill" style="width:0%"></div></div>
+          </div>
+          <div>
+            <div style="display:flex;justify-content:space-between;font-size:0.7rem;margin-bottom:3px">
+              <span style="color:var(--text-muted)">🌙</span><span id="d-count-m" style="font-weight:700;color:var(--text-primary)">0/7</span>
+            </div>
+            <div class="progress-bg"><div id="d-bar-m" class="progress-fill" style="width:0%"></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ════════ RECIPES PANEL ════════ -->
+  <div id="panel-recipes" class="panel">
+    <h2 class="serif" style="font-family:'Lora',serif;font-weight:700;font-size:1rem;margin-bottom:0.85rem;display:flex;align-items:center;gap:0.4rem;color:var(--text-primary)">
+      <i class="fa-solid fa-book-open" style="color:#f59e0b"></i> Recipe Vault
+    </h2>
+    <!-- Search -->
+    <div style="position:relative;margin-bottom:0.75rem">
+      <i class="fa-solid fa-magnifying-glass" style="position:absolute;left:0.75rem;top:50%;transform:translateY(-50%);color:var(--text-muted);font-size:0.8rem"></i>
+      <input id="recipe-search-mobile" type="text" placeholder="Search recipes…" class="search-input" oninput="renderRecipeMobile()">
+    </div>
+    <!-- Filter pills -->
+    <div style="display:flex;gap:0.4rem;margin-bottom:0.85rem;flex-wrap:wrap">
+      <button onclick="setFilterMobile('all')"       id="fm-all"       class="badge badge-breakfast filter-btn-m active" style="cursor:pointer;padding:5px 12px">All</button>
+      <button onclick="setFilterMobile('breakfast')" id="fm-breakfast" class="badge badge-breakfast filter-btn-m" style="cursor:pointer;padding:5px 12px">🌅 Breakfast</button>
+      <button onclick="setFilterMobile('lunch')"     id="fm-lunch"     class="badge badge-lunch filter-btn-m" style="cursor:pointer;padding:5px 12px">☀️ Lunch</button>
+      <button onclick="setFilterMobile('dinner')"    id="fm-dinner"    class="badge badge-dinner filter-btn-m" style="cursor:pointer;padding:5px 12px">🌙 Dinner</button>
+    </div>
+    <div id="recipe-list-mobile"></div>
+  </div>
+
+  <!-- ════════ GROCERY PANEL ════════ -->
+  <div id="panel-grocery" class="panel">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:0.85rem">
+      <h2 class="serif" style="font-family:'Lora',serif;font-weight:700;font-size:1rem;display:flex;align-items:center;gap:0.4rem;color:var(--text-primary)">
+        <i class="fa-solid fa-cart-shopping" style="color:#f59e0b"></i> Grocery List
+        <span id="grocery-badge-mobile" style="background:#fef3c7;color:#92400e;font-size:0.65rem;font-weight:700;padding:2px 9px;border-radius:99px">0</span>
+      </h2>
+      <button onclick="clearGroceryList()" class="btn-danger" style="padding:.4rem .8rem;font-size:.78rem">
+        <i class="fa-solid fa-trash-can"></i> Clear
+      </button>
+    </div>
+    <div id="grocery-list-mobile" style="margin-bottom:0.85rem"></div>
+    <!-- Custom add -->
+    <div class="card" style="padding:0.85rem">
+      <p style="font-size:0.78rem;font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:.05em;margin-bottom:0.5rem">Add Custom Item</p>
+      <div style="display:flex;gap:0.5rem">
+        <input id="custom-input-mobile" type="text" placeholder="e.g. Paper towels…" class="text-input" style="flex:1" onkeydown="if(event.key==='Enter')addCustomGrocery('mobile')">
+        <button onclick="addCustomGrocery('mobile')" class="btn-primary">Add</button>
+      </div>
+      <div id="custom-list-mobile" style="margin-top:0.6rem"></div>
+    </div>
+  </div>
+
+  <!-- ════════ MORE PANEL ════════ -->
+  <div id="panel-more" class="panel">
+    <h2 class="serif" style="font-family:'Lora',serif;font-weight:700;font-size:1rem;margin-bottom:0.85rem;display:flex;align-items:center;gap:0.4rem;color:var(--text-primary)">
+      <i class="fa-solid fa-ellipsis" style="color:#f59e0b"></i> More
+    </h2>
+    <div style="display:flex;flex-direction:column;gap:0.65rem">
+      <button onclick="saveToLocalStorage()" class="btn-primary" style="justify-content:center;padding:.85rem">
+        <i class="fa-solid fa-floppy-disk"></i> Save Plan to Browser
+      </button>
+      <button onclick="loadFromLocalStorage()" class="btn-ghost" style="justify-content:center;padding:.85rem">
+        <i class="fa-solid fa-rotate-right" style="color:#f59e0b"></i> Load Last Save
+      </button>
+      <div style="height:1px;background:var(--border);margin:.1rem 0"></div>
+      <button onclick="exportJSON()" class="btn-ghost" style="justify-content:center;padding:.85rem">
+        <i class="fa-solid fa-file-arrow-down" style="color:#f59e0b"></i> Export Backup (.json)
+      </button>
+      <label class="btn-ghost" style="justify-content:center;padding:.85rem;cursor:pointer;display:flex;align-items:center;gap:0.4rem">
+        <i class="fa-solid fa-file-arrow-up" style="color:#f59e0b"></i> Import Backup (.json)
+        <input type="file" accept=".json" onchange="importJSON(event)" style="display:none">
+      </label>
+      <button onclick="exportToPDF()" class="btn-ghost" style="justify-content:center;padding:.85rem">
+        <i class="fa-solid fa-print" style="color:#f59e0b"></i> Print / Export as PDF
+      </button>
+      <div class="card" style="padding:1rem;margin-top:0.25rem">
+        <p style="font-weight:700;font-size:0.88rem;margin-bottom:0.6rem;color:var(--text-primary)">Appearance</p>
+        <button onclick="toggleDarkMode()" class="btn-ghost" style="width:100%;justify-content:center;padding:.7rem">
+          <i id="dark-icon-more" class="fa-solid fa-moon" style="color:#f59e0b"></i>
+          <span id="dark-label-more">Dark Mode</span>
+        </button>
+      </div>
+      <div class="card" style="padding:1rem">
+        <p style="font-weight:700;font-size:0.88rem;margin-bottom:0.4rem;color:var(--text-primary)">💾 About Your Data</p>
+        <p style="font-size:0.8rem;color:var(--text-muted);line-height:1.55">MealForge stores your plan in <strong>this browser only</strong>. Clearing browser data or switching devices will erase it.<br><br>
+        • <strong>Save to Browser</strong> — quick local save<br>
+        • <strong>Export Backup</strong> — downloads a <code>.json</code> file you can keep<br>
+        • <strong>Import Backup</strong> — restores from that file on any device<br>
+        • <strong>Print / PDF</strong> — readable version for paper or sharing</p>
+      </div>
+    </div>
+  </div>
+
+</div><!-- end main-content -->
+
+<!-- ── BOTTOM NAV ── -->
+<nav id="bottom-nav">
+  <button class="nav-tab active" id="tab-planner" onclick="switchTab('planner')">
+    <i class="fa-solid fa-calendar-week"></i>
+    Planner
+  </button>
+  <button class="nav-tab" id="tab-recipes" onclick="switchTab('recipes')">
+    <i class="fa-solid fa-book-open"></i>
+    Recipes
+  </button>
+  <button class="nav-tab" id="tab-grocery" onclick="switchTab('grocery')" style="position:relative">
+    <i class="fa-solid fa-cart-shopping"></i>
+    Grocery
+    <span id="grocery-tab-badge" style="display:none" class="nav-tab-badge">0</span>
+  </button>
+  <button class="nav-tab" id="tab-more" onclick="switchTab('more')">
+    <i class="fa-solid fa-ellipsis"></i>
+    More
+  </button>
+</nav>
+
+<script>
+/* ══════════════════════════════════════
+   DATA
+══════════════════════════════════════ */
+const RECIPES = [
+  { id:1,  name:"Avocado Toast Supreme",    type:"breakfast", time:"10 min", emoji:"🥑",
+    ingredients:["sourdough bread","ripe avocado","eggs","cherry tomatoes","chili flakes","everything bagel seasoning","lemon juice"] },
+  { id:2,  name:"Greek Yogurt Parfait",     type:"breakfast", time:"5 min",  emoji:"🫐",
+    ingredients:["Greek yogurt","mixed berries","granola","honey","chia seeds","vanilla extract"] },
+  { id:3,  name:"Banana Protein Pancakes",  type:"breakfast", time:"15 min", emoji:"🥞",
+    ingredients:["bananas","eggs","oats","protein powder","cinnamon","maple syrup","butter"] },
+  { id:4,  name:"Veggie Egg Scramble",      type:"breakfast", time:"10 min", emoji:"🍳",
+    ingredients:["eggs","bell pepper","spinach","feta cheese","olive oil","cherry tomatoes","garlic"] },
+  { id:5,  name:"Overnight Oats",           type:"breakfast", time:"5 min",  emoji:"🌾",
+    ingredients:["rolled oats","almond milk","chia seeds","honey","vanilla extract","fresh berries","nut butter"] },
+  { id:6,  name:"Spicy Chicken Wrap",       type:"lunch",     time:"15 min", emoji:"🌯",
+    ingredients:["flour tortillas","chicken breast","avocado","lettuce","chipotle mayo","pickles","lime juice"] },
+  { id:7,  name:"Quinoa Buddha Bowl",       type:"lunch",     time:"20 min", emoji:"🥗",
+    ingredients:["quinoa","roasted chickpeas","kale","avocado","feta cheese","lemon tahini dressing","cucumber"] },
+  { id:8,  name:"Falafel Pita Pocket",      type:"lunch",     time:"12 min", emoji:"🧆",
+    ingredients:["pita bread","falafel","hummus","cucumber","tomatoes","red onion","tzatziki sauce"] },
+  { id:9,  name:"BLT Grilled Cheese",       type:"lunch",     time:"10 min", emoji:"🥪",
+    ingredients:["sourdough bread","bacon","lettuce","tomatoes","sharp cheddar","butter","mayo"] },
+  { id:10, name:"Caprese Flatbread",        type:"lunch",     time:"12 min", emoji:"🍕",
+    ingredients:["naan bread","fresh mozzarella","heirloom tomatoes","fresh basil","olive oil","balsamic glaze","garlic"] },
+  { id:11, name:"Teriyaki Salmon",          type:"dinner",    time:"25 min", emoji:"🍣",
+    ingredients:["salmon fillets","teriyaki sauce","broccoli","jasmine rice","sesame seeds","green onions","ginger"] },
+  { id:12, name:"Creamy Tuscan Chicken",    type:"dinner",    time:"30 min", emoji:"🍗",
+    ingredients:["chicken thighs","sun-dried tomatoes","spinach","heavy cream","parmesan","garlic","chicken broth"] },
+  { id:13, name:"Mushroom Thyme Pasta",     type:"dinner",    time:"22 min", emoji:"🍝",
+    ingredients:["pappardelle pasta","cremini mushrooms","garlic","fresh thyme","white wine","parmesan","butter"] },
+  { id:14, name:"Beef Stir Fry",            type:"dinner",    time:"20 min", emoji:"🥩",
+    ingredients:["sirloin steak","bell peppers","broccoli","soy sauce","ginger","garlic","brown rice","sesame oil"] },
+  { id:15, name:"Sheet Pan Shrimp Fajitas", type:"dinner",    time:"25 min", emoji:"🍤",
+    ingredients:["shrimp","bell peppers","red onion","fajita seasoning","flour tortillas","lime","sour cream","cilantro"] },
+];
+
+const DAYS       = ["monday","tuesday","wednesday","thursday","friday","saturday","sunday"];
+const DAY_ABB    = ["Mon","Tue","Wed","Thu","Fri","Sat","Sun"];
+const DAY_FULL   = ["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"];
+const MEAL_TYPES = ["breakfast","lunch","dinner"];
+const MEAL_EMOJI = { breakfast:"🌅", lunch:"☀️", dinner:"🌙" };
+
+/* State */
+let weeklyPlan      = {};
+let customGroceries = [];
+let groceryChecked  = {};
+let activeFilter    = "all";
+let activeFilterM   = "all";
+let darkMode        = false;
+let selectedDay     = 0;   // mobile day index
+let currentEditDay  = null;
+let currentEditType = null;
+let isMobile        = window.innerWidth < 768;
+
+function initPlan() {
+  const p = {};
+  DAYS.forEach(d => { p[d] = {}; MEAL_TYPES.forEach(t => p[d][t] = null); });
+  return p;
+}
+weeklyPlan = initPlan();
+
+/* ══════════════════════════════════════
+   TAB NAVIGATION
+══════════════════════════════════════ */
+function switchTab(tab) {
+  ["planner","recipes","grocery","more"].forEach(t => {
+    document.getElementById("panel-" + t).classList.toggle("active", t === tab);
+    const tabEl = document.getElementById("tab-" + t);
+    if (tabEl) tabEl.classList.toggle("active", t === tab);
+  });
+  if (tab === "grocery") renderGroceryMobile();
+  if (tab === "recipes") renderRecipeMobile();
 }
 
-function calculateTeamProgress(athletes) {
-  if (athletes.length === 0) return { avgScore: "0.0", strongPercent: 0, totalAthletes: 0 };
-  let totalScore = 0, totalStrong = 0;
-  const totalVirtues = athletes.length * 7;
+/* ══════════════════════════════════════
+   DISCLAIMER
+══════════════════════════════════════ */
+function dismissDisclaimer() {
+  const el = document.getElementById("save-disclaimer");
+  if (el) { el.style.display = "none"; localStorage.setItem("mf_disc","1"); }
+}
 
-  athletes.forEach(a => {
-    const scores = Object.values(a.scores || {});
-    totalScore += scores.reduce((a,b) => a + b, 0);
-    totalStrong += scores.filter(v => v === 3).length;
+/* ══════════════════════════════════════
+   PLANNER RENDER
+══════════════════════════════════════ */
+function renderPlanner() {
+  if (isMobile) renderMobilePlanner();
+  else          renderDesktopPlanner();
+  updateSummaryBars();
+  updateGroceryBadges();
+}
+
+/* ── Mobile: day strip + current day meals ── */
+function renderMobilePlanner() {
+  // Day strip
+  const strip = document.getElementById("day-strip");
+  strip.innerHTML = DAYS.map((day, i) => {
+    const filled = MEAL_TYPES.filter(t => weeklyPlan[day][t]).length;
+    return `<button class="day-pill ${i === selectedDay ? 'active' : ''}" onclick="selectDay(${i})">
+      ${DAY_ABB[i]}${filled > 0 ? ` <span style="opacity:.7;font-size:.6rem">${filled}✓</span>` : ""}
+    </button>`;
+  }).join("");
+
+  // Meals for selected day
+  const day    = DAYS[selectedDay];
+  const dayPlan = weeklyPlan[day];
+  const view   = document.getElementById("mobile-meals-view");
+
+  view.innerHTML = `<div style="font-weight:800;font-size:0.8rem;letter-spacing:.06em;text-transform:uppercase;color:var(--text-muted);margin-bottom:0.65rem">${DAY_FULL[selectedDay]}</div>`;
+
+  MEAL_TYPES.forEach(mType => {
+    const meal = dayPlan[mType];
+    const slotDiv = document.createElement("div");
+    slotDiv.className = "meal-slot" + (meal ? " filled" : "");
+    slotDiv.onclick = () => openMealModal(day, mType);
+
+    if (meal) {
+      slotDiv.innerHTML = `
+        <div class="meal-slot-icon">${meal.emoji}</div>
+        <div class="meal-slot-body">
+          <div class="meal-slot-type">${MEAL_EMOJI[mType]} ${mType}</div>
+          <div class="meal-slot-name">${meal.name}</div>
+          <div class="meal-slot-meta">${meal.time} · ${meal.ingredients.length} ingredients</div>
+        </div>
+        <button class="remove-meal-btn" onclick="event.stopPropagation();removeMeal('${day}','${mType}')">
+          <i class="fa-solid fa-xmark"></i>
+        </button>`;
+    } else {
+      slotDiv.innerHTML = `
+        <div class="meal-slot-icon" style="background:rgba(245,158,11,.07)">${MEAL_EMOJI[mType]}</div>
+        <div class="meal-slot-body">
+          <div class="meal-slot-type">${mType}</div>
+          <div class="meal-slot-empty-label">Tap to add ${mType}</div>
+        </div>
+        <i class="fa-solid fa-plus" style="color:#d6d3d1;font-size:0.9rem;flex-shrink:0"></i>`;
+    }
+    view.appendChild(slotDiv);
+  });
+}
+
+function selectDay(i) {
+  selectedDay = i;
+  renderMobilePlanner();
+}
+
+/* ── Desktop: 7-col grid ── */
+function renderDesktopPlanner() {
+  const grid = document.getElementById("desktop-planner-grid");
+  grid.innerHTML = "";
+
+  DAYS.forEach((day, di) => {
+    const col = document.createElement("div");
+    col.className = "day-col";
+    col.innerHTML = `<div class="day-header"><div class="day-abbr">${DAY_ABB[di]}</div></div>`;
+
+    MEAL_TYPES.forEach(mType => {
+      const meal  = weeklyPlan[day][mType];
+      const slot  = document.createElement("div");
+      slot.className = "mini-slot" + (meal ? " filled" : "");
+      slot.onclick   = () => openMealModal(day, mType);
+
+      if (meal) {
+        slot.innerHTML = `
+          <button class="mini-remove" onclick="event.stopPropagation();removeMeal('${day}','${mType}')">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+          <div class="mini-slot-type">${MEAL_EMOJI[mType]} ${mType}</div>
+          <div class="mini-slot-name">${meal.name}</div>
+          <div class="mini-slot-meta">${meal.time}</div>`;
+      } else {
+        slot.innerHTML = `<div class="mini-slot-empty">${MEAL_EMOJI[mType]}</div>`;
+      }
+      col.appendChild(slot);
+    });
+
+    grid.appendChild(col);
   });
 
-  const avgScore = (totalScore / totalVirtues).toFixed(1);
-  const strongPercent = Math.round((totalStrong / totalVirtues) * 100);
-
-  return { avgScore, strongPercent, totalAthletes: athletes.length };
+  renderRecipeVault();
+  renderGroceryDesktop();
 }
 
-// ─── MODALS ───────────────────────────────────────────────────────────────────
-function Modal({title, onClose, children}) {
-  return (
-    <div style={{position:"fixed", inset:0, background:"rgba(0,0,0,0.75)", zIndex:500, display:"flex", alignItems:"center", justifyContent:"center"}} onClick={e=>e.target===e.currentTarget&&onClose()}>
-      <div style={{background:"#fff", borderRadius:16, width:"92%", maxWidth:720, maxHeight:"92vh", overflow:"hidden", boxShadow:"0 25px 70px rgba(0,0,0,0.25)"}}>
-        <div style={{padding:"18px 24px", borderBottom:"1px solid #dee2e6", display:"flex", justifyContent:"space-between", alignItems:"center"}}>
-          <span style={{fontSize:21, fontWeight:800, color:C.orange}}>{title}</span>
-          <button onClick={onClose} style={{fontSize:24, background:"none", border:"none", color:"#666"}}>✕</button>
-        </div>
-        <div style={{padding:24, overflowY:"auto", maxHeight:"78vh"}}>{children}</div>
-      </div>
-    </div>
-  );
+function updateSummaryBars() {
+  let b = 0, l = 0, d = 0;
+  DAYS.forEach(day => {
+    if (weeklyPlan[day].breakfast) b++;
+    if (weeklyPlan[day].lunch)     l++;
+    if (weeklyPlan[day].dinner)    d++;
+  });
+  const total = b + l + d;
+  const set = (sfx) => {
+    const mc = document.getElementById("meals-filled-count" + sfx);
+    const bc = document.getElementById("b-count" + sfx);
+    const lc = document.getElementById("l-count" + sfx);
+    const dc = document.getElementById("d-count" + sfx);
+    const bb = document.getElementById("b-bar" + sfx);
+    const lb = document.getElementById("l-bar" + sfx);
+    const db = document.getElementById("d-bar" + sfx);
+    if (mc) mc.textContent = `${total} / 21 planned`;
+    if (bc) bc.textContent = `${b}/7`;
+    if (lc) lc.textContent = `${l}/7`;
+    if (dc) dc.textContent = `${d}/7`;
+    if (bb) bb.style.width = `${(b/7)*100}%`;
+    if (lb) lb.style.width = `${(l/7)*100}%`;
+    if (db) db.style.width = `${(d/7)*100}%`;
+  };
+  set(""); set("-m");
 }
 
-function ConfirmDelete({name, onConfirm, onCancel}) {
-  return (
-    <Modal title="Delete Athlete" onClose={onCancel}>
-      <p style={{fontSize:16, marginBottom:24}}>Are you sure you want to permanently delete <strong>{name}</strong>?</p>
-      <p style={{color:"#ef4444", marginBottom:24}}>This cannot be undone.</p>
-      <div style={{display:"flex", gap:12, justifyContent:"flex-end"}}>
-        <button onClick={onCancel} style={{padding:"12px 24px", border:"none", background:"#ddd", borderRadius:10}}>Cancel</button>
-        <button onClick={onConfirm} style={{padding:"12px 28px", border:"none", background:"#ef4444", color:"#fff", borderRadius:10, fontWeight:700}}>Yes, Delete</button>
-      </div>
-    </Modal>
-  );
-}
+/* ══════════════════════════════════════
+   MODAL
+══════════════════════════════════════ */
+function openMealModal(day, mType) {
+  currentEditDay  = day;
+  currentEditType = mType;
+  const meal     = weeklyPlan[day][mType];
+  const dayFull  = DAY_FULL[DAYS.indexOf(day)];
 
-// ─── EDIT MODAL ───────────────────────────────────────────────────────────────
-function EditModal({person, onSave, onClose}) {
-  const [data, setData] = useState({...person, notes: person.notes || ""});
+  document.getElementById("modal-subtitle").textContent = `${dayFull} · ${MEAL_EMOJI[mType]} ${mType}`;
 
-  const updateScore = (key, value) => setData(prev => ({...prev, scores: {...prev.scores, [key]: Number(value)}}));
-
-  return (
-    <Modal title={data.id ? "Edit Athlete" : "Add New Athlete"} onClose={onClose}>
-      <input placeholder="Athlete Name *" value={data.name||""} onChange={e=>setData({...data,name:e.target.value})} style={{width:"100%", padding:14, fontSize:17, border:`2px solid ${C.border}`, borderRadius:10, marginBottom:12}} />
-      <input placeholder="Role / Team (optional)" value={data.role||""} onChange={e=>setData({...data,role:e.target.value})} style={{width:"100%", padding:14, fontSize:17, border:`2px solid ${C.border}`, borderRadius:10, marginBottom:20}} />
-
-      <div style={{marginBottom:20}}>
-        <div style={{fontWeight:700, color:C.orange, marginBottom:12}}>Score Each Virtue (0–3)</div>
-        {Object.values(VIRTUES).map(t => (
-          <div key={t.key} style={{marginBottom:16, padding:16, background:"#fff", border:`1px solid ${t.border}`, borderRadius:12}}>
-            <div style={{display:"flex", alignItems:"center", gap:12, marginBottom:8}}>
-              <span style={{fontSize:28}}>{t.icon}</span>
-              <div style={{flex:1, fontWeight:700, color:t.color}}>{t.label}</div>
-            </div>
-            <div style={{fontSize:13, color:"#555", marginBottom:10}}>{t.scoreMeaning}</div>
-            <div style={{display:"flex", gap:6}}>
-              {[0,1,2,3].map(n => (
-                <button key={n} onClick={()=>updateScore(t.key,n)} style={{flex:1, padding:"10px", borderRadius:8, background: data.scores[t.key]===n ? C.orange : "#f1f3f5", color: data.scores[t.key]===n ? "#fff" : "#333", fontWeight:700}}>
-                  {n}
-                </button>
-              ))}
-            </div>
-          </div>
-        ))}
-      </div>
-
-      <div style={{marginBottom:20}}>
-        <div style={{fontWeight:700, marginBottom:8}}>Notes / Observations / Prayers</div>
-        <textarea value={data.notes} onChange={e=>setData({...data, notes:e.target.value})} placeholder="Key moments, growth areas, specific prayers..." style={{width:"100%", height:130, padding:14, border:`2px solid ${C.border}`, borderRadius:10, resize:"vertical"}} />
-      </div>
-
-      <div style={{display:"flex", gap:12, justifyContent:"flex-end"}}>
-        <button onClick={onClose} style={{padding:"12px 24px", border:"none", background:"#ddd", borderRadius:10}}>Cancel</button>
-        <button onClick={()=>onSave(data)} style={{padding:"12px 32px", border:"none", background:C.orange, color:"#fff", borderRadius:10, fontWeight:700}} disabled={!data.name?.trim()}>💾 Save Changes</button>
-      </div>
-    </Modal>
-  );
-}
-
-// ─── PERSON DETAIL ────────────────────────────────────────────────────────────
-function PersonDetail({person, onClose, onEdit}) {
-  const [tab, setTab] = useState("assess");
-  const combo = getCombo(person.scores);
-
-  return (
-    <Modal title={person.name} onClose={onClose}>
-      <div style={{display:"flex", justifyContent:"space-between", marginBottom:20}}>
+  if (meal) {
+    document.getElementById("modal-title").textContent = meal.name;
+    document.getElementById("modal-body").innerHTML = `
+      <div style="display:flex;align-items:center;gap:0.75rem;margin-bottom:1rem">
+        <div style="width:48px;height:48px;border-radius:12px;background:linear-gradient(135deg,#fef3c7,#fde68a);display:flex;align-items:center;justify-content:center;font-size:1.6rem;flex-shrink:0">${meal.emoji}</div>
         <div>
-          <div style={{fontSize:52}}>{combo.icon}</div>
-          <div style={{fontSize:24, fontWeight:800, color:combo.color}}>{combo.label}</div>
-        </div>
-        <button onClick={()=>{ onEdit(person); onClose(); }} style={{background:C.orange, color:"#fff", border:"none", padding:"10px 22px", borderRadius:10, fontWeight:700}}>✏ Edit</button>
-      </div>
-
-      <div style={{marginBottom:24}}>
-        <div style={{display:"flex", justifyContent:"space-between", fontSize:14, marginBottom:8}}>
-          <span>Character Progress</span>
-          <span>{combo.progress}%</span>
-        </div>
-        <div className="progress-bar">
-          <div className="progress-fill" style={{width: `${combo.progress}%`, background: combo.progress > 80 ? "linear-gradient(90deg,#00b36b,#34d399)" : combo.progress > 50 ? "linear-gradient(90deg,#ff8c00,#ffaa00)" : "#dc3545"}} />
-        </div>
-        <div style={{fontSize:13, color:C.textMuted, marginTop:6}}>
-          Last updated: {person.lastUpdated ? new Date(person.lastUpdated).toLocaleDateString() : "Never"}
+          <span class="badge badge-${meal.type}">${meal.type}</span>
+          <div style="font-size:0.75rem;color:var(--text-muted);margin-top:4px"><i class="fa-solid fa-clock" style="margin-right:3px"></i>${meal.time}</div>
         </div>
       </div>
-
-      <div style={{display:"flex", borderBottom:"3px solid #ff8c00", marginBottom:20}}>
-        {["assess","develop","notes"].map(t => (
-          <button key={t} onClick={()=>setTab(t)} style={{flex:1, padding:"14px", fontWeight:700, background:tab===t?C.orange:"#f1f3f5", color:tab===t?"#fff":"#333", border:"none"}}>
-            {t==="assess"?"📊 Profile":t==="develop"?"🛠 Develop":"📝 Notes"}
-          </button>
-        ))}
-      </div>
-
-      {tab==="assess" && Object.entries(person.scores).map(([k,v]) => {
-        const t = VIRTUES[k];
-        const showHas = v >= 2;
-        return (
-          <div key={k} style={{marginBottom:20, background:"#fff", border:`2px solid ${t.border}`, borderRadius:14, overflow:"hidden"}}>
-            <div style={{background:t.bg, padding:"16px 20px", display:"flex", alignItems:"center", gap:16}}>
-              <span style={{fontSize:42}}>{t.icon}</span>
-              <div style={{flex:1}}><div style={{fontSize:21, fontWeight:800, color:t.color}}>{t.label}</div></div>
-              <span style={{fontSize:18, fontWeight:700}}>{v}/3</span>
-            </div>
-            <div style={{padding:"20px"}}>
-              {(showHas ? t.strong : t.weak).map((s,i) => (
-                <div key={i} style={{marginBottom:6}}>{showHas?"→":"–"} {s}</div>
-              ))}
-            </div>
-          </div>
-        );
-      })}
-
-      {tab==="develop" && (
-        <div>
-          {Object.entries(person.scores).map(([k,v]) => {
-            const t = VIRTUES[k];
-            return (
-              <div key={k} style={{marginBottom:20, background:"#fff", border:`2px solid ${t.border}`, borderRadius:14, overflow:"hidden"}}>
-                <div style={{background:t.bg, padding:"14px 20px", display:"flex", alignItems:"center", gap:12}}>
-                  <span style={{fontSize:28}}>{t.icon}</span>
-                  <div style={{fontSize:18, fontWeight:800, color:t.color, flex:1}}>{t.label}</div>
-                  <span style={{fontSize:14, color:C.textMuted, background:"#fff", padding:"4px 10px", borderRadius:20, fontWeight:700}}>{SCORE_LABELS[v]}</span>
-                </div>
-                <div style={{padding:"16px 20px"}}>
-                  {t.develop.map((step,i) => (
-                    <div key={i} style={{display:"flex", gap:12, marginBottom:10, alignItems:"flex-start"}}>
-                      <span style={{background:C.orange, color:"#fff", borderRadius:"50%", width:22, height:22, display:"flex", alignItems:"center", justifyContent:"center", fontSize:12, fontWeight:800, flexShrink:0}}>{i+1}</span>
-                      <span style={{fontSize:14, color:C.text, lineHeight:1.5}}>{step}</span>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            );
-          })}
-        </div>
-      )}
-
-      {tab==="notes" && (
-        <div style={{background:"#fff", border:`1px solid ${C.border}`, borderRadius:12, padding:24, minHeight:200, whiteSpace:"pre-wrap", fontSize:15}}>
-          {person.notes || "No notes added yet."}
-        </div>
-      )}
-    </Modal>
-  );
-}
-
-const BLANK_ATHLETE = { id:"", name:"", role:"", notes:"", scores:{L:1,P:1,S:1,G:1,H:1,Gr:1,J:1}, lastUpdated: null };
-
-// ─── MAIN APP ─────────────────────────────────────────────────────────────────
-function App() {
-  const [tab, setTab] = useState("athletes");
-  const [athletes, setAthletes] = useState(() => load("awaygame_athletes_v1", []));
-  const [editing, setEditing] = useState(null);
-  const [viewing, setViewing] = useState(null);
-  const [deleteConfirm, setDeleteConfirm] = useState(null);
-
-  function saveAthlete(p) {
-    const updated = {...p, id: p.id || uid(), lastUpdated: Date.now()};
-    const next = p.id ? athletes.map(x => x.id === p.id ? updated : x) : [...athletes, updated];
-    setAthletes(next);
-    save("awaygame_athletes_v1", next);
-    setEditing(null);
+      <div style="font-weight:700;font-size:0.68rem;text-transform:uppercase;letter-spacing:.08em;color:var(--text-muted);margin-bottom:0.5rem">Ingredients</div>
+      <div style="display:flex;flex-wrap:wrap;gap:2px">${meal.ingredients.map(i=>`<span class="ing-pill">${i}</span>`).join("")}</div>`;
+    document.getElementById("modal-footer").innerHTML = `
+      <div style="display:flex;gap:0.5rem">
+        <button onclick="removeMeal('${day}','${mType}');closeModal()" class="btn-danger" style="flex:1;justify-content:center">
+          <i class="fa-solid fa-trash-can"></i> Remove
+        </button>
+        <button onclick="openPickerModal('${day}','${mType}')" class="btn-ghost" style="flex:1;justify-content:center">
+          <i class="fa-solid fa-arrows-rotate"></i> Swap
+        </button>
+        <button onclick="closeModal()" class="btn-primary">Done</button>
+      </div>`;
+  } else {
+    document.getElementById("modal-title").textContent = `Add ${mType}`;
+    renderPickerModal(mType, "");
   }
 
-  function deleteAthlete(id) {
-    const next = athletes.filter(a => a.id !== id);
-    setAthletes(next);
-    save("awaygame_athletes_v1", next);
-    setDeleteConfirm(null);
-    if (viewing && viewing.id === id) setViewing(null);
-  }
-
-  const teamStats = calculateTeamProgress(athletes);
-
-  return (
-    <div style={{minHeight:"100vh", background:"#f8f9fa"}}>
-      {/* HEADER */}
-      <div style={{background:"#fff", borderBottom:"4px solid #ff8c00", padding:"0 24px", height:76, display:"flex", alignItems:"center", justifyContent:"space-between", boxShadow:"0 3px 12px rgba(0,0,0,0.1)"}}>
-        <div>
-          <div style={{fontFamily:"'Barlow Condensed',sans-serif", fontWeight:900, fontSize:32, letterSpacing:1.5, color:C.orange}}>AWAY GAME</div>
-          <div style={{fontSize:13, color:"#555"}}>Christian Parent’s Playbook</div>
-        </div>
-        <div style={{display:"flex", gap:8}}>
-          <button onClick={()=>setTab("athletes")} style={{padding:"10px 22px", borderRadius:10, background:tab==="athletes"?C.orange:"#fff", color:tab==="athletes"?"#fff":"#333", fontWeight:700, border:"2px solid #ff8c00"}}>👥 My Athletes</button>
-          <button onClick={()=>setTab("playbook")} style={{padding:"10px 22px", borderRadius:10, background:tab==="playbook"?C.orange:"#fff", color:tab==="playbook"?"#fff":"#333", fontWeight:700, border:"2px solid #ff8c00"}}>📖 The Playbook</button>
-        </div>
-      </div>
-
-      {tab === "athletes" && (
-        <div style={{padding:24}}>
-          {/* TEAM PROGRESS DASHBOARD */}
-          {athletes.length > 0 && (
-            <div className="team-card" style={{marginBottom:32}}>
-              <div style={{fontSize:20, fontWeight:800, marginBottom:16, color:C.orange}}>Team Progress Overview</div>
-              <div style={{display:"grid", gridTemplateColumns:"repeat(auto-fit, minmax(180px, 1fr))", gap:20}}>
-                <div>
-                  <div style={{fontSize:13, color:C.textMuted}}>Team Average Score</div>
-                  <div style={{fontSize:32, fontWeight:800, color:C.orange}}>{teamStats.avgScore}</div>
-                  <div style={{fontSize:13}}>out of 3.0</div>
-                </div>
-                <div>
-                  <div style={{fontSize:13, color:C.textMuted}}>Strong Virtues</div>
-                  <div style={{fontSize:32, fontWeight:800, color: teamStats.strongPercent > 70 ? C.green : C.orange}}>{teamStats.strongPercent}%</div>
-                </div>
-                <div>
-                  <div style={{fontSize:13, color:C.textMuted}}>Athletes Tracked</div>
-                  <div style={{fontSize:32, fontWeight:800}}>{teamStats.totalAthletes}</div>
-                </div>
-              </div>
-            </div>
-          )}
-
-          <div style={{display:"flex", justifyContent:"space-between", alignItems:"center", marginBottom:28}}>
-            <h1 style={{fontSize:28, fontWeight:800}}>My Athletes</h1>
-            <button onClick={()=>setEditing(BLANK_ATHLETE)} style={{background:C.orange, color:"#fff", border:"none", padding:"12px 28px", borderRadius:12, fontWeight:700}}>＋ Add Athlete</button>
-          </div>
-
-          {athletes.length === 0 ? (
-            <div style={{textAlign:"center", padding:"120px 20px", color:"#666"}}>
-              <div style={{fontSize:80}}>⚽️🏀🏈</div>
-              <div style={{fontSize:24, margin:"20px 0"}}>Start building your team’s character</div>
-              <button onClick={()=>setEditing(BLANK_ATHLETE)} style={{background:C.orange, color:"#fff", padding:"14px 36px", borderRadius:12, fontSize:17, fontWeight:700}}>Add Your First Athlete</button>
-            </div>
-          ) : (
-            <div style={{display:"grid", gridTemplateColumns:"repeat(auto-fill, minmax(310px, 1fr))", gap:20}}>
-              {athletes.map(p => {
-                const combo = getCombo(p.scores);
-                return (
-                  <div key={p.id} style={{background:"#fff", border:`1px solid ${C.border}`, borderRadius:16, padding:22, boxShadow:"0 6px 20px rgba(0,0,0,0.07)", position:"relative"}}>
-                    <button 
-                      onClick={(e)=>{e.stopPropagation(); setDeleteConfirm(p);}} 
-                      className="delete-btn" 
-                      style={{position:"absolute", top:12, right:12}}
-                    >
-                      🗑
-                    </button>
-                    
-                    <div onClick={()=>setViewing(p)} style={{cursor:"pointer"}}>
-                      <div style={{fontSize:22, fontWeight:800, marginBottom:8}}>{p.name}</div>
-                      {p.role && <div style={{color:C.textSub, marginBottom:12}}>{p.role}</div>}
-                      
-                      <div style={{display:"flex", gap:8, flexWrap:"wrap", marginBottom:16}}>
-                        {Object.entries(p.scores).map(([k,v]) => (
-                          <div key={k} style={{background:VIRTUES[k].bg, padding:"6px 10px", borderRadius:8, fontSize:14}}>{VIRTUES[k].icon} {v}</div>
-                        ))}
-                      </div>
-
-                      <div style={{marginBottom:12}}>
-                        <div className="progress-bar">
-                          <div className="progress-fill" style={{width: `${combo.progress}%`, background: combo.progress > 80 ? "linear-gradient(90deg,#00b36b,#34d399)" : combo.progress > 50 ? "linear-gradient(90deg,#ff8c00,#ffaa00)" : "#dc3545"}} />
-                        </div>
-                      </div>
-
-                      <div style={{fontSize:13, color:C.textMuted}}>Last updated: {p.lastUpdated ? new Date(p.lastUpdated).toLocaleDateString() : "Never"}</div>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          )}
-        </div>
-      )}
-
-      {tab === "playbook" && (
-        <div style={{padding:24, maxWidth:820, margin:"0 auto"}}>
-          <h2 style={{color:C.orange, marginBottom:8}}>The Seven Virtues</h2>
-          <p style={{color:C.textSub, marginBottom:32}}>Fruit of the Spirit applied to youth sports.</p>
-          {Object.values(VIRTUES).map(t => (
-            <div key={t.key} style={{marginBottom:24, background:"#fff", border:`1px solid ${t.border}`, borderRadius:16, padding:24}}>
-              <div style={{display:"flex", alignItems:"center", gap:16}}>
-                <span style={{fontSize:48}}>{t.icon}</span>
-                <div>
-                  <div style={{fontSize:22, fontWeight:800, color:t.color}}>{t.label}</div>
-                  <div style={{color:C.textSub}}>"{t.tagline}"</div>
-                </div>
-              </div>
-            </div>
-          ))}
-        </div>
-      )}
-
-      {editing && <EditModal person={editing} onSave={saveAthlete} onClose={()=>setEditing(null)} />}
-      {viewing && <PersonDetail person={viewing} onClose={()=>setViewing(null)} onEdit={p=>{setViewing(null); setEditing(p);}} />}
-      {deleteConfirm && <ConfirmDelete name={deleteConfirm.name} onConfirm={()=>deleteAthlete(deleteConfirm.id)} onCancel={()=>setDeleteConfirm(null)} />}
-    </div>
-  );
+  document.getElementById("modal-overlay").classList.add("open");
 }
 
-const root = ReactDOM.createRoot(document.getElementById("root"));
-root.render(React.createElement(App));
+function renderPickerModal(mType, search) {
+  const filtered = RECIPES.filter(r =>
+    (mType === "all" || r.type === mType) &&
+    r.name.toLowerCase().includes((search||"").toLowerCase())
+  );
+
+  const listHTML = filtered.length === 0
+    ? `<div style="text-align:center;padding:2rem;color:var(--text-muted)">No recipes found 😕</div>`
+    : filtered.map(r => `
+        <div onclick="selectRecipe(${r.id})" class="recipe-item">
+          <div class="recipe-emoji-box">${r.emoji}</div>
+          <div style="flex:1;min-width:0">
+            <div style="font-weight:700;font-size:0.88rem;color:var(--text-primary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${r.name}</div>
+            <div style="font-size:0.7rem;color:var(--text-muted);margin-top:2px">
+              <span class="badge badge-${r.type}" style="margin-right:4px">${r.type}</span>${r.time}
+            </div>
+          </div>
+          <i class="fa-solid fa-plus" style="color:#f59e0b;flex-shrink:0"></i>
+        </div>`).join("");
+
+  document.getElementById("modal-body").innerHTML = `
+    <div style="position:relative;margin-bottom:0.75rem">
+      <i class="fa-solid fa-magnifying-glass" style="position:absolute;left:0.75rem;top:50%;transform:translateY(-50%);color:var(--text-muted);font-size:0.8rem"></i>
+      <input id="modal-search" type="text" placeholder="Search recipes…" class="search-input" value="${search||''}"
+             oninput="renderPickerModal('${mType}',this.value)">
+    </div>
+    <div style="max-height:50dvh;overflow-y:auto;-webkit-overflow-scrolling:touch">${listHTML}</div>`;
+  document.getElementById("modal-footer").innerHTML = `<button onclick="closeModal()" class="btn-ghost" style="width:100%;justify-content:center">Cancel</button>`;
+
+  setTimeout(() => { const s = document.getElementById("modal-search"); if(s) s.focus(); }, 80);
+}
+
+function openPickerModal(day, mType) {
+  currentEditDay = day; currentEditType = mType;
+  document.getElementById("modal-title").textContent = `Swap ${mType}`;
+  renderPickerModal(mType, "");
+}
+
+function selectRecipe(id) {
+  if (!currentEditDay || !currentEditType) return;
+  weeklyPlan[currentEditDay][currentEditType] = RECIPES.find(r => r.id === id);
+  closeModal();
+  renderPlanner();
+  showToast("✅ Meal added!");
+}
+
+function removeMeal(day, mType) {
+  weeklyPlan[day][mType] = null;
+  renderPlanner();
+}
+
+function closeModal() {
+  document.getElementById("modal-overlay").classList.remove("open");
+  currentEditDay = null; currentEditType = null;
+}
+
+/* ══════════════════════════════════════
+   RECIPE VAULT (desktop sidebar)
+══════════════════════════════════════ */
+function setFilter(f) {
+  activeFilter = f;
+  ["all","breakfast","lunch","dinner"].forEach(k => {
+    const btn = document.getElementById("fd-" + k);
+    if (btn) btn.classList.toggle("active", k === f);
+  });
+  renderRecipeVault();
+}
+
+function renderRecipeVault() {
+  const term     = (document.getElementById("recipe-search-desktop")?.value || "").toLowerCase();
+  const listEl   = document.getElementById("recipe-vault-desktop");
+  const badgeEl  = document.getElementById("recipe-count-badge");
+  if (!listEl) return;
+
+  const filtered = RECIPES.filter(r =>
+    (activeFilter === "all" || r.type === activeFilter) &&
+    r.name.toLowerCase().includes(term)
+  );
+  if (badgeEl) badgeEl.textContent = filtered.length;
+
+  if (filtered.length === 0) {
+    listEl.innerHTML = `<div style="text-align:center;padding:1.5rem;color:var(--text-muted);font-size:0.82rem">No recipes found 😕</div>`;
+    return;
+  }
+
+  listEl.innerHTML = filtered.map(r => `
+    <div class="recipe-item" onclick="quickAddRecipe(${r.id})" style="margin-bottom:0.4rem">
+      <div class="recipe-emoji-box" style="width:32px;height:32px;font-size:1rem">${r.emoji}</div>
+      <div style="flex:1;min-width:0">
+        <div style="font-weight:700;font-size:0.75rem;color:var(--text-primary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${r.name}</div>
+        <div style="font-size:0.63rem;color:var(--text-muted)">${r.time} · ${r.ingredients.length} ing.</div>
+      </div>
+      <span style="font-size:0.65rem;font-weight:700;color:#f59e0b;background:rgba(245,158,11,.12);padding:2px 7px;border-radius:99px;flex-shrink:0">+Add</span>
+    </div>`).join("");
+}
+
+/* ── Mobile recipe panel ── */
+function setFilterMobile(f) {
+  activeFilterM = f;
+  ["all","breakfast","lunch","dinner"].forEach(k => {
+    const btn = document.getElementById("fm-" + k);
+    if (btn) btn.classList.toggle("active", k === f);
+  });
+  renderRecipeMobile();
+}
+
+function renderRecipeMobile() {
+  const term     = (document.getElementById("recipe-search-mobile")?.value || "").toLowerCase();
+  const listEl   = document.getElementById("recipe-list-mobile");
+  if (!listEl) return;
+
+  const filtered = RECIPES.filter(r =>
+    (activeFilterM === "all" || r.type === activeFilterM) &&
+    r.name.toLowerCase().includes(term)
+  );
+
+  if (filtered.length === 0) {
+    listEl.innerHTML = `<div style="text-align:center;padding:2rem;color:var(--text-muted)">No recipes found 😕</div>`;
+    return;
+  }
+
+  listEl.innerHTML = filtered.map(r => `
+    <div class="recipe-item" onclick="quickAddRecipe(${r.id})">
+      <div class="recipe-emoji-box">${r.emoji}</div>
+      <div style="flex:1;min-width:0">
+        <div style="font-weight:700;font-size:0.9rem;color:var(--text-primary)">${r.name}</div>
+        <div style="font-size:0.72rem;color:var(--text-muted);margin-top:2px">
+          <span class="badge badge-${r.type}" style="margin-right:4px">${r.type}</span>${r.time} · ${r.ingredients.length} ingredients
+        </div>
+      </div>
+      <button style="background:rgba(245,158,11,.12);color:#f59e0b;border:none;border-radius:8px;padding:6px 10px;font-weight:700;font-size:0.75rem;cursor:pointer;flex-shrink:0">Add</button>
+    </div>`).join("");
+}
+
+function quickAddRecipe(id) {
+  const recipe = RECIPES.find(r => r.id === id);
+  if (!recipe) return;
+
+  for (const day of DAYS) {
+    if (!weeklyPlan[day][recipe.type]) {
+      weeklyPlan[day][recipe.type] = recipe;
+      const di = DAYS.indexOf(day);
+      renderPlanner();
+      showToast(`${recipe.emoji} Added to ${DAY_FULL[di]} ${recipe.type}!`);
+      // Auto-navigate to planner on mobile
+      if (isMobile) { selectedDay = di; switchTab("planner"); renderPlanner(); }
+      return;
+    }
+  }
+  // Any open slot
+  for (const day of DAYS) {
+    for (const mType of MEAL_TYPES) {
+      if (!weeklyPlan[day][mType]) {
+        weeklyPlan[day][mType] = recipe;
+        const di = DAYS.indexOf(day);
+        renderPlanner();
+        showToast(`${recipe.emoji} Added to ${DAY_FULL[di]} ${mType}!`);
+        if (isMobile) { selectedDay = di; switchTab("planner"); renderPlanner(); }
+        return;
+      }
+    }
+  }
+  showToast("⚠️ No empty slots! Clear a meal first.");
+}
+
+/* ══════════════════════════════════════
+   GROCERY LIST
+══════════════════════════════════════ */
+function buildIngredientMap() {
+  const map = {};
+  DAYS.forEach(day => {
+    MEAL_TYPES.forEach(mType => {
+      const meal = weeklyPlan[day][mType];
+      if (!meal) return;
+      meal.ingredients.forEach(ing => {
+        const key = ing.toLowerCase().trim();
+        if (!map[key]) map[key] = { name: ing, count: 0 };
+        map[key].count++;
+      });
+    });
+  });
+  return Object.values(map).sort((a,b) => a.name.localeCompare(b.name));
+}
+
+function groceryItemHTML(item, i, isAuto) {
+  const key     = isAuto ? item.name.toLowerCase().trim() : null;
+  const checked = isAuto ? !!groceryChecked[key] : item.checked;
+  const id      = isAuto ? `chk-${key.replace(/\s+/g,'_')}` : `chk-custom-${i}`;
+  const onChange = isAuto
+    ? `onchange="toggleGroceryCheck('${key}',this)"`
+    : `onchange="toggleCustomCheck(${i},this)"`;
+  const del = isAuto ? "" : `<button onclick="removeCustomGrocery(${i})" style="background:none;border:none;color:#f87171;cursor:pointer;padding:0 2px;font-size:0.85rem"><i class="fa-solid fa-xmark"></i></button>`;
+
+  return `
+    <div class="grocery-item ${checked ? 'checked' : ''}" onclick="document.getElementById('${id}').click()">
+      <input id="${id}" type="checkbox" ${checked ? 'checked' : ''} onclick="event.stopPropagation()" ${onChange}>
+      <span class="item-label" style="flex:1;font-size:0.85rem;font-weight:500;text-transform:capitalize">${isAuto ? item.name : item.name}</span>
+      ${isAuto && item.count > 1 ? `<span style="font-size:0.68rem;font-weight:700;color:#92400e;background:rgba(245,158,11,.15);padding:2px 7px;border-radius:99px">${item.count}×</span>` : ""}
+      ${del}
+    </div>`;
+}
+
+function renderGroceryMobile() {
+  const ings     = buildIngredientMap();
+  const listEl   = document.getElementById("grocery-list-mobile");
+  const customEl = document.getElementById("custom-list-mobile");
+  const badge    = document.getElementById("grocery-badge-mobile");
+
+  if (listEl) {
+    listEl.innerHTML = ings.length === 0
+      ? `<div style="text-align:center;padding:2rem;color:var(--text-muted)"><div style="font-size:2rem;margin-bottom:0.4rem">🛒</div><div style="font-size:0.85rem">Add meals to populate your grocery list!</div></div>`
+      : ings.map((item, i) => groceryItemHTML(item, i, true)).join("");
+  }
+  if (customEl) customEl.innerHTML = customGroceries.map((item, i) => groceryItemHTML(item, i, false)).join("");
+  if (badge)    badge.textContent  = ings.length + customGroceries.length;
+  updateGroceryBadges();
+}
+
+function renderGroceryDesktop() {
+  const ings     = buildIngredientMap();
+  const listEl   = document.getElementById("grocery-list-desktop");
+  const customEl = document.getElementById("custom-list-desktop");
+  const badge    = document.getElementById("grocery-badge-desktop");
+
+  if (listEl) {
+    listEl.innerHTML = ings.length === 0
+      ? `<div style="text-align:center;padding:1.5rem;color:var(--text-muted);font-size:0.8rem">Add meals to populate!</div>`
+      : ings.map((item, i) => groceryItemHTML(item, i, true)).join("");
+  }
+  if (customEl) customEl.innerHTML = customGroceries.map((item, i) => groceryItemHTML(item, i, false)).join("");
+  if (badge)    badge.textContent  = ings.length + customGroceries.length;
+  updateGroceryBadges();
+}
+
+function updateGroceryBadges() {
+  const ings  = buildIngredientMap();
+  const total = ings.length + customGroceries.length;
+  const tabBadge = document.getElementById("grocery-tab-badge");
+  if (tabBadge) {
+    tabBadge.textContent = total;
+    tabBadge.style.display = total > 0 ? "flex" : "none";
+  }
+}
+
+function toggleGroceryCheck(key, cb) {
+  groceryChecked[key] = cb.checked;
+  const row = cb.closest(".grocery-item");
+  if (row) row.classList.toggle("checked", cb.checked);
+}
+
+function toggleCustomCheck(i, cb) {
+  customGroceries[i].checked = cb.checked;
+  const row = cb.closest(".grocery-item");
+  if (row) row.classList.toggle("checked", cb.checked);
+}
+
+function addCustomGrocery(from) {
+  const inputId = from === "mobile" ? "custom-input-mobile" : "custom-input-desktop";
+  const input   = document.getElementById(inputId);
+  const name    = (input?.value || "").trim();
+  if (!name) return;
+  customGroceries.push({ name, checked: false });
+  input.value = "";
+  renderGroceryMobile();
+  renderGroceryDesktop();
+}
+
+function removeCustomGrocery(i) {
+  customGroceries.splice(i, 1);
+  renderGroceryMobile();
+  renderGroceryDesktop();
+}
+
+function clearGroceryList() {
+  if (!confirm("Clear all grocery items?")) return;
+  groceryChecked  = {};
+  customGroceries = [];
+  renderGroceryMobile();
+  renderGroceryDesktop();
+  showToast("🗑️ Grocery list cleared");
+}
+
+/* ══════════════════════════════════════
+   CONTROLS
+══════════════════════════════════════ */
+function generateRandomPlan() {
+  const shuffle = a => [...a].sort(() => Math.random() - 0.5);
+  const b = shuffle(RECIPES.filter(r => r.type === "breakfast"));
+  const l = shuffle(RECIPES.filter(r => r.type === "lunch"));
+  const d = shuffle(RECIPES.filter(r => r.type === "dinner"));
+  DAYS.forEach((day, i) => {
+    weeklyPlan[day].breakfast = b[i % b.length];
+    weeklyPlan[day].lunch     = l[i % l.length];
+    weeklyPlan[day].dinner    = d[i % d.length];
+  });
+  renderPlanner();
+  showToast("🎲 Random week generated!");
+}
+
+function clearAllMeals() {
+  if (!confirm("Reset the entire week?")) return;
+  weeklyPlan     = initPlan();
+  groceryChecked = {};
+  renderPlanner();
+  showToast("🗑️ Week cleared");
+}
+
+/* ══════════════════════════════════════
+   PERSISTENCE
+══════════════════════════════════════ */
+function saveToLocalStorage() {
+  try {
+    localStorage.setItem("mf_plan",    JSON.stringify(weeklyPlan));
+    localStorage.setItem("mf_custom",  JSON.stringify(customGroceries));
+    localStorage.setItem("mf_checked", JSON.stringify(groceryChecked));
+    localStorage.setItem("mf_dark",    darkMode ? "1" : "0");
+    showToast("💾 Plan saved!");
+  } catch(e) { showToast("⚠️ Could not save — storage full?"); }
+}
+
+function loadFromLocalStorage() {
+  try {
+    const plan = localStorage.getItem("mf_plan");
+    if (!plan) { showToast("⚠️ No saved plan found"); return; }
+    weeklyPlan      = JSON.parse(plan);
+    customGroceries = JSON.parse(localStorage.getItem("mf_custom")  || "[]");
+    groceryChecked  = JSON.parse(localStorage.getItem("mf_checked") || "{}");
+    if (localStorage.getItem("mf_dark") === "1") setDarkMode(true);
+    renderPlanner();
+    showToast("✅ Plan loaded!");
+  } catch(e) { showToast("⚠️ Failed to load saved plan"); }
+}
+
+/* ══════════════════════════════════════
+   DARK MODE
+══════════════════════════════════════ */
+function setDarkMode(on) {
+  darkMode = on;
+  document.body.classList.toggle("dark-mode", on);
+  const di = document.getElementById("dark-icon");
+  const dm = document.getElementById("dark-icon-more");
+  const dl = document.getElementById("dark-label-more");
+  if (di) di.className = on ? "fa-solid fa-sun" : "fa-solid fa-moon";
+  if (dm) dm.className = on ? "fa-solid fa-sun" : "fa-solid fa-moon";
+  if (dl) dl.textContent = on ? "Light Mode" : "Dark Mode";
+}
+function toggleDarkMode() { setDarkMode(!darkMode); }
+
+/* ══════════════════════════════════════
+   JSON IMPORT / EXPORT
+══════════════════════════════════════ */
+function exportJSON() {
+  const data = {
+    version: 1,
+    exported: new Date().toISOString(),
+    weeklyPlan,
+    customGroceries,
+    groceryChecked
+  };
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
+  const url  = URL.createObjectURL(blob);
+  const a    = document.createElement("a");
+  a.href     = url;
+  a.download = `mealforge-backup-${new Date().toISOString().slice(0,10)}.json`;
+  a.click();
+  URL.revokeObjectURL(url);
+  showToast("📥 Backup file downloaded!");
+}
+
+function importJSON(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    try {
+      const data = JSON.parse(e.target.result);
+      if (!data.weeklyPlan) throw new Error("Invalid file");
+      weeklyPlan      = data.weeklyPlan;
+      customGroceries = data.customGroceries || [];
+      groceryChecked  = data.groceryChecked  || {};
+      saveToLocalStorage();
+      renderPlanner();
+      renderGroceryMobile();
+      renderGroceryDesktop();
+      showToast("✅ Plan imported successfully!");
+    } catch(err) {
+      showToast("⚠️ Invalid backup file — couldn't import.");
+    }
+    event.target.value = ""; // reset so same file can be re-imported
+  };
+  reader.readAsText(file);
+}
+
+/* ══════════════════════════════════════
+   PRINT EXPORT
+══════════════════════════════════════ */
+function exportToPDF() {
+  const dateStr   = new Date().toLocaleDateString("en-US",{weekday:"long",month:"long",day:"numeric",year:"numeric"});
+  const groceries = buildIngredientMap();
+
+  const planRows = DAYS.map((day, di) => {
+    const d    = weeklyPlan[day];
+    const rows = MEAL_TYPES.map(mt => {
+      if (!d[mt]) return "";
+      const m = d[mt];
+      return `<tr>
+        <td style="padding:5px 10px;color:#78716c;font-size:11px;width:85px;border-bottom:1px solid #f3e8d0">${MEAL_EMOJI[mt]} ${mt}</td>
+        <td style="padding:5px 10px;font-weight:700;font-size:12px;border-bottom:1px solid #f3e8d0">${m.emoji} ${m.name}</td>
+        <td style="padding:5px 10px;color:#a8a29e;font-size:11px;border-bottom:1px solid #f3e8d0">${m.time}</td>
+        <td style="padding:5px 10px;font-size:10.5px;color:#78716c;border-bottom:1px solid #f3e8d0">${m.ingredients.join(", ")}</td>
+      </tr>`;
+    }).join("");
+    if (!rows) return "";
+    return `<div style="margin-bottom:14px;page-break-inside:avoid">
+      <div style="background:linear-gradient(135deg,#f59e0b,#ea580c);color:white;padding:7px 14px;border-radius:8px 8px 0 0;font-weight:700;font-size:13px">${DAY_FULL[di]}</div>
+      <table style="width:100%;border-collapse:collapse;background:#fffbf3;border:1px solid #e7e5e4;border-top:none">${rows}</table>
+    </div>`;
+  }).join("");
+
+  const groceryRows = groceries.length
+    ? `<div style="columns:2;column-gap:20px">${groceries.map(g=>`
+        <div style="display:flex;align-items:center;gap:8px;padding:4px 0;border-bottom:1px solid #f3e8d0;break-inside:avoid">
+          <div style="width:13px;height:13px;border:1.5px solid #f59e0b;border-radius:3px;flex-shrink:0"></div>
+          <span style="font-size:11.5px;text-transform:capitalize">${g.name}</span>
+          ${g.count>1?`<span style="margin-left:auto;color:#f59e0b;font-weight:700;font-size:11px">${g.count}×</span>`:""}
+        </div>`).join("")}</div>`
+    : `<p style="color:#a8a29e;font-size:12px">No meals planned.</p>`;
+
+  const customRows = customGroceries.map(g=>`
+    <div style="display:flex;align-items:center;gap:8px;padding:4px 0;border-bottom:1px solid #f3e8d0">
+      <div style="width:13px;height:13px;border:1.5px solid #ea580c;border-radius:3px;flex-shrink:0"></div>
+      <span style="font-size:11.5px">${g.name}</span>
+    </div>`).join("");
+
+  const win = window.open("","_blank");
+  if (!win) { showToast("⚠️ Allow popups to export"); return; }
+  win.document.write(`<!DOCTYPE html><html><head><meta charset="UTF-8">
+    <title>MealForge Plan</title>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;600&display=swap" rel="stylesheet">
+    <style>*{box-sizing:border-box;margin:0;padding:0}body{font-family:'DM Sans',sans-serif;background:#fdf8f0;padding:36px;color:#1c1917;max-width:900px;margin:0 auto}h2{font-size:16px;color:#f59e0b;margin:22px 0 10px;border-bottom:2px solid #fde68a;padding-bottom:5px;font-weight:700}@media print{body{padding:18px;background:white}}</style>
+  </head><body>
+    <div style="display:flex;align-items:center;gap:12px;margin-bottom:20px;padding-bottom:14px;border-bottom:2px solid #fde68a">
+      <div style="width:38px;height:38px;background:linear-gradient(135deg,#f59e0b,#ea580c);border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:18px">🍳</div>
+      <div><div style="font-weight:800;font-size:20px">MealForge</div><div style="color:#a8a29e;font-size:11px">${dateStr}</div></div>
+    </div>
+    <h2>📅 Weekly Meal Plan</h2>
+    ${planRows||'<p style="color:#a8a29e;font-size:13px">No meals planned.</p>'}
+    <h2>🛒 Grocery List</h2>${groceryRows}
+    ${customRows?`<div style="margin-top:10px"><strong style="font-size:11px;color:#a8a29e;text-transform:uppercase;letter-spacing:.05em">Custom Items</strong><div style="margin-top:6px">${customRows}</div></div>`:""}
+    <p style="margin-top:24px;color:#d6d3d1;font-size:11px;text-align:center">MealForge · Weekly Planner</p>
+    <script>setTimeout(()=>{window.print()},600)<\/script>
+  </body></html>`);
+  win.document.close();
+}
+
+/* ══════════════════════════════════════
+   TOAST
+══════════════════════════════════════ */
+function showToast(msg, ms=2600) {
+  const c  = document.getElementById("toast-container");
+  const el = document.createElement("div");
+  el.className   = "toast";
+  el.textContent = msg;
+  c.appendChild(el);
+  setTimeout(() => {
+    el.style.transition = "opacity .3s, transform .3s";
+    el.style.opacity    = "0";
+    el.style.transform  = "translateX(14px)";
+    setTimeout(() => el.remove(), 320);
+  }, ms);
+}
+
+/* ══════════════════════════════════════
+   RESPONSIVE LAYOUT SWITCH
+══════════════════════════════════════ */
+function applyLayout() {
+  isMobile = window.innerWidth < 768;
+  const mobileView  = document.getElementById("mobile-day-view");
+  const desktopWrap = document.getElementById("desktop-grid-wrapper");
+  const desktopGrid = document.getElementById("desktop-planner-grid");
+  const layout      = document.querySelector(".desktop-sidebar-layout");
+
+  if (isMobile) {
+    if (mobileView)  mobileView.style.display  = "block";
+    if (desktopWrap) desktopWrap.style.display  = "none";
+    if (layout)      layout.style.display        = "block";
+  } else {
+    if (mobileView)  mobileView.style.display   = "none";
+    if (desktopWrap) desktopWrap.style.display   = "block";
+    if (desktopGrid) desktopGrid.style.display   = "grid";
+    if (layout)      layout.style.display        = "grid";
+  }
+}
+
+window.addEventListener("resize", () => { applyLayout(); renderPlanner(); });
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape") closeModal();
+});
+
+/* ══════════════════════════════════════
+   INIT
+══════════════════════════════════════ */
+(function init() {
+  // Check disclaimer dismissed
+  if (localStorage.getItem("mf_disc") === "1") {
+    const d = document.getElementById("save-disclaimer");
+    if (d) d.style.display = "none";
+  }
+
+  applyLayout();
+
+  // Restore saved plan
+  try {
+    const plan = localStorage.getItem("mf_plan");
+    if (plan) {
+      weeklyPlan      = JSON.parse(plan);
+      customGroceries = JSON.parse(localStorage.getItem("mf_custom")  || "[]");
+      groceryChecked  = JSON.parse(localStorage.getItem("mf_checked") || "{}");
+      if (localStorage.getItem("mf_dark") === "1") setDarkMode(true);
+    }
+  } catch(e) { /* fresh */ }
+
+  renderPlanner();
+  renderRecipeMobile();
+  updateGroceryBadges();
+})();
 </script>
 </body>
 </html>
